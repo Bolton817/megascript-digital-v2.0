@@ -56,19 +56,17 @@ export default function ContactPage() {
         {/* Editorial Hero */}
         <ContactHero />
 
-        {/* Form & Direct Channels Grid */}
-        <section className="py-14 sm:py-20">
+        {/* Form & Direct Channels */}
+        <section className="py-12 sm:py-16">
           <Container>
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-              {/* Primary Form Column */}
-              <div className="lg:col-span-7 xl:col-span-8">
-                <SmartEnquiryWizard />
-              </div>
+            {/* Primary Wizard Section */}
+            <div className="w-full max-w-5xl mx-auto">
+              <SmartEnquiryWizard />
+            </div>
 
-              {/* Direct Channels & Guarantees Column */}
-              <div className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-28">
-                <ContactDirectChannels />
-              </div>
+            {/* Direct Channels & Guarantees (Below Wizard) */}
+            <div className="w-full max-w-5xl mx-auto mt-14 sm:mt-20 pt-12 sm:pt-16 border-t border-surface-border/60">
+              <ContactDirectChannels />
             </div>
           </Container>
         </section>

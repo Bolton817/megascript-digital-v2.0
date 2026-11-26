@@ -14,9 +14,9 @@ export function ContactDirectChannels({
   className?: string;
 }) {
   return (
-    <div className={`space-y-6 ${className}`}>
+    <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch ${className}`}>
       {/* Primary Contact Card */}
-      <div className="rounded-3xl border border-surface-border bg-surface p-6 sm:p-8 shadow-card space-y-6">
+      <div className="rounded-3xl border border-surface-border bg-surface p-6 sm:p-8 shadow-card space-y-6 flex flex-col justify-between">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-primary">
             Direct Communication
@@ -30,7 +30,7 @@ export function ContactDirectChannels({
           </p>
         </div>
 
-        <div className="space-y-4 pt-2 border-t border-surface-border/60">
+        <div className="space-y-4 pt-4 border-t border-surface-border/60">
           {/* Email */}
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -91,19 +91,27 @@ export function ContactDirectChannels({
       </div>
 
       {/* Commercial Guarantees Card */}
-      <div className="rounded-3xl border border-surface-border bg-surface-subtle p-6 sm:p-8 space-y-4">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
-          Our Operational Guarantees
-        </h3>
+      <div className="rounded-3xl border border-surface-border bg-surface-subtle p-6 sm:p-8 space-y-6 flex flex-col justify-between">
+        <div>
+          <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+            Commercial Assurance
+          </span>
+          <h3 className="text-xl font-bold text-foreground font-display mt-1">
+            Our Operational Guarantees
+          </h3>
+          <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+            Enterprise standards applied to every engagement, from initial technical discovery to production deployment.
+          </p>
+        </div>
 
-        <div className="space-y-3.5 text-xs text-muted-foreground">
+        <div className="space-y-4 pt-4 border-t border-surface-border/60 text-xs text-muted-foreground">
           <div className="flex items-start gap-3">
             <Lock className="h-4 w-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <strong className="text-foreground block">
+              <strong className="text-foreground block text-sm">
                 Strict Non-Disclosure (NDA)
               </strong>
-              <span>
+              <span className="text-xs leading-relaxed">
                 We readily sign bilateral NDAs before discussing proprietary IP,
                 architecture blueprints, or internal datasets.
               </span>
@@ -113,10 +121,10 @@ export function ContactDirectChannels({
           <div className="flex items-start gap-3">
             <FileCheck2 className="h-4 w-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <strong className="text-foreground block">
+              <strong className="text-foreground block text-sm">
                 Transparent Milestone Scoping
               </strong>
-              <span>
+              <span className="text-xs leading-relaxed">
                 All proposals provide itemized technical deliverables, clear
                 milestones, and binding timelines without hidden surprises.
               </span>
@@ -126,10 +134,10 @@ export function ContactDirectChannels({
           <div className="flex items-start gap-3">
             <Headphones className="h-4 w-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <strong className="text-foreground block">
+              <strong className="text-foreground block text-sm">
                 Direct Engineering Collaboration
               </strong>
-              <span>
+              <span className="text-xs leading-relaxed">
                 No non-technical intermediaries. You discuss requirements directly
                 with senior engineers building your systems.
               </span>
