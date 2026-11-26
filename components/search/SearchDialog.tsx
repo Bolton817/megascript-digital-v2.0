@@ -11,7 +11,6 @@ import {
   FileText,
   Compass,
   ArrowRight,
-  Sparkles,
   Loader2,
 } from "lucide-react";
 import { SearchResultItem, SearchContentType } from "@/server/services/search";
@@ -23,9 +22,7 @@ interface SearchDialogProps {
 
 const QUICK_SEARCH_CHIPS = [
   "Web Development",
-  "Fortress AI",
   "Website Pricing",
-  "LeaseFlow",
   "M-Pesa Integration",
   "SEO Architecture",
   "Mobile Apps",
@@ -156,7 +153,7 @@ export function SearchDialog({ isOpen, onClose }: SearchDialogProps) {
       />
 
       {/* Modal Surface */}
-      <div className="relative w-full max-w-2xl bg-surface border border-surface-border rounded-2xl shadow-2xl overflow-hidden flex flex-col z-[120] animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-2xl bg-surface border-2 border-primary/40 dark:border-primary/50 ring-1 ring-primary/20 rounded-3xl shadow-2xl overflow-hidden flex flex-col z-[120] animate-in fade-in zoom-in-95 duration-150">
         {/* Search Input Bar */}
         <div className="p-3.5 sm:p-4 border-b border-surface-border flex items-center gap-3">
           <Search className="w-5 h-5 text-primary shrink-0" />
@@ -184,9 +181,10 @@ export function SearchDialog({ isOpen, onClose }: SearchDialogProps) {
           <button
             type="button"
             onClick={onClose}
-            className="px-2 py-1 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground bg-surface-muted border border-surface-border"
+            aria-label="Close search dialog"
+            className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-surface-muted border border-surface-border transition-colors flex items-center justify-center shrink-0"
           >
-            ESC
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -224,9 +222,8 @@ export function SearchDialog({ isOpen, onClose }: SearchDialogProps) {
           {/* Quick Suggestions when Query is Empty */}
           {!query && (
             <div className="p-4 space-y-3">
-              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                <Sparkles className="w-3.5 h-3.5 text-primary" />
-                <span>Popular Discoveries</span>
+              <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Popular Discoveries
               </div>
               <div className="flex flex-wrap gap-2">
                 {QUICK_SEARCH_CHIPS.map((chip) => (
