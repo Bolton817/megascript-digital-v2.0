@@ -438,18 +438,50 @@ model Lead {
   landingPage     String?
   assignedUserId  String?
   assignedUser    User?       @relation("AssignedLeads", fields: [assignedUserId], references: [id], onDelete: SetNull)
+
+  // Smart Wizard Discovery & Scope Extensions
+  organization         String?
+  primaryService       String?
+  additionalServices   String[]            @default([])
+  enquiryType          String?
+  industry             String?
+  budgetRange          String?
+  budgetCurrency       String?             @default("KES")
+  timeline             String?
+  targetLaunchDate     DateTime?
+  preferredContactMode String?
+  clientBriefMarkdown  String?             @db.Text
+  wizardVersion        String?             @default("2.0.0")
+  structuredEnquiry    Json?
+
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
   events          LeadEvent[]
   notes           LeadNote[]
+  attachments     LeadAttachment[]
   utmAttribution  UTMAttribution?
   chatHandoffs    ChatConversation[]
 
   @@index([normalizedEmail])
   @@index([status])
+  @@index([primaryService])
   @@index([createdAt])
   @@index([assignedUserId])
+}
+
+model LeadAttachment {
+  id              String   @id @default(cuid())
+  leadId          String
+  lead            Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  fileName        String
+  fileSize        Int
+  mimeType        String
+  storagePath     String
+  storageProvider String   @default("local")
+  createdAt       DateTime @default(now())
+
+  @@index([leadId])
 }
 
 model LeadEvent {

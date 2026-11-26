@@ -26,6 +26,8 @@ interface LeadsPageProps {
   searchParams: Promise<{
     status?: string;
     search?: string;
+    service?: string;
+    enquiryType?: string;
     page?: string;
     tab?: string;
   }>;
@@ -41,6 +43,8 @@ export default async function MasterLeadsPage({ searchParams }: LeadsPageProps) 
 
   const resolvedParams = await searchParams;
   const statusParam = resolvedParams.status;
+  const serviceParam = resolvedParams.service;
+  const enquiryTypeParam = resolvedParams.enquiryType;
   const search = resolvedParams.search || "";
   const page = parseInt(resolvedParams.page || "1", 10) || 1;
   const currentTab = (resolvedParams.tab === "reporting" ? "reporting" : "list") as "list" | "reporting";
@@ -54,6 +58,8 @@ export default async function MasterLeadsPage({ searchParams }: LeadsPageProps) 
     getLeadMetrics(),
     getLeads({
       status: validStatus,
+      service: serviceParam,
+      enquiryType: enquiryTypeParam,
       search,
       page,
       pageSize: 15,
@@ -193,28 +199,59 @@ export default async function MasterLeadsPage({ searchParams }: LeadsPageProps) 
               })}
             </div>
 
-            {/* Search Input Bar */}
-            <form method="GET" action="/master/leads" className="flex items-center gap-3">
+            {/* Search & Service Filter Bar */}
+            <form method="GET" action="/master/leads" className="flex flex-wrap items-center gap-3">
               {validStatus && <input type="hidden" name="status" value={validStatus} />}
-              <div className="relative flex-1">
+              <div className="relative flex-1 min-w-[220px]">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <input
                   type="text"
                   name="search"
                   defaultValue={search}
-                  placeholder="Search by client name, email, or reference code..."
+                  placeholder="Search by client, email, organization, or reference code..."
                   className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-border bg-surface focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground placeholder:text-muted-foreground"
                 />
               </div>
+
+              {/* Service Filter */}
+              <select
+                name="service"
+                defaultValue={serviceParam || "ALL"}
+                className="px-3 py-2 text-xs rounded-xl border border-border bg-surface text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
+              >
+                <option value="ALL">All Services</option>
+                <option value="Website Development">Web Development &amp; SEO</option>
+                <option value="Web Application">Web Application</option>
+                <option value="Mobile Application">Mobile Application</option>
+                <option value="Graphic Design">Graphic Design</option>
+                <option value="Video">Video Editing</option>
+                <option value="Google Maps">Google Maps SEO</option>
+                <option value="Business Coaching">Business Coaching</option>
+                <option value="Product">Software Products</option>
+              </select>
+
+              {/* Enquiry Type Filter */}
+              <select
+                name="enquiryType"
+                defaultValue={enquiryTypeParam || "ALL"}
+                className="px-3 py-2 text-xs rounded-xl border border-border bg-surface text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
+              >
+                <option value="ALL">All Types</option>
+                <option value="services">Custom Services</option>
+                <option value="product">Products</option>
+                <option value="partnership">Partnerships</option>
+                <option value="other">Consultation</option>
+              </select>
+
               <Button type="submit" variant="outline" size="sm" className="text-xs">
                 Filter
               </Button>
-              {search && (
+              {(search || serviceParam || enquiryTypeParam) && (
                 <Link
                   href={validStatus ? `/master/leads?status=${validStatus}` : "/master/leads"}
                   className="text-xs text-muted-foreground hover:text-foreground"
                 >
-                  Clear
+                  Clear Filters
                 </Link>
               )}
             </form>
@@ -228,8 +265,8 @@ export default async function MasterLeadsPage({ searchParams }: LeadsPageProps) 
                   </div>
                   <h3 className="text-sm font-bold text-foreground">No enquiries found</h3>
                   <p className="text-xs text-muted-foreground">
-                    {search
-                      ? "Try refining your search terms or status filter."
+                    {search || serviceParam || enquiryTypeParam
+                      ? "Try refining your search terms or filters."
                       : "No customer leads registered in this category yet."}
                   </p>
                 </div>
@@ -239,7 +276,7 @@ export default async function MasterLeadsPage({ searchParams }: LeadsPageProps) 
                     <thead>
                       <tr className="border-b border-border bg-surface-muted/40 font-bold uppercase tracking-wider text-[10px] text-muted-foreground">
                         <th className="py-3 px-4">Reference &amp; Contact</th>
-                        <th className="py-3 px-4">Topic &amp; Message</th>
+                        <th className="py-3 px-4">Topic &amp; Discovery Scope</th>
                         <th className="py-3 px-4">Status</th>
                         <th className="py-3 px-4">Channel / Attribution</th>
                         <th className="py-3 px-4">Assignee</th>
@@ -261,6 +298,11 @@ export default async function MasterLeadsPage({ searchParams }: LeadsPageProps) 
                               <span className="font-semibold text-foreground block">
                                 {lead.name}
                               </span>
+                              {lead.organization && (
+                                <span className="text-[11px] font-medium text-foreground/80 block">
+                                  {lead.organization}
+                                </span>
+                              )}
                               <span className="text-[11px] text-muted-foreground block">
                                 {lead.email}
                               </span>
@@ -270,9 +312,21 @@ export default async function MasterLeadsPage({ searchParams }: LeadsPageProps) 
                           {/* Topic & Message */}
                           <td className="py-3.5 px-4 max-w-xs">
                             <div className="space-y-1">
-                              <span className="font-semibold text-foreground block truncate">
-                                {lead.topic}
-                              </span>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="font-semibold text-foreground truncate block">
+                                  {lead.topic}
+                                </span>
+                                {lead.sourceChannel === "smart-wizard" && (
+                                  <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-primary/10 text-primary border border-primary/20">
+                                    Wizard
+                                  </span>
+                                )}
+                                {lead.attachments && lead.attachments.length > 0 && (
+                                  <span className="text-[9px] font-medium px-1.5 py-0.2 rounded bg-surface-muted text-muted-foreground border border-border">
+                                    {lead.attachments.length} file(s)
+                                  </span>
+                                )}
+                              </div>
                               <p className="text-[11px] text-muted-foreground line-clamp-2">
                                 {lead.message}
                               </p>

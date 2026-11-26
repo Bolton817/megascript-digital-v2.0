@@ -2,7 +2,7 @@ import React from "react";
 import { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { ContactHero } from "@/components/contact/ContactHero";
-import { ContactForm } from "@/components/contact/ContactForm";
+import { SmartEnquiryWizard } from "@/components/contact/wizard/SmartEnquiryWizard";
 import { ContactDirectChannels } from "@/components/contact/ContactDirectChannels";
 import { ContactFaq } from "@/components/contact/ContactFaq";
 
@@ -62,7 +62,7 @@ export default function ContactPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
               {/* Primary Form Column */}
               <div className="lg:col-span-7 xl:col-span-8">
-                <ContactForm />
+                <SmartEnquiryWizard />
               </div>
 
               {/* Direct Channels & Guarantees Column */}

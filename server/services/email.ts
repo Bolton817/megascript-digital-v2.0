@@ -206,6 +206,12 @@ export interface LeadEmailPayload {
   topic: string;
   message: string;
   landingPage?: string | null;
+  organization?: string | null;
+  primaryService?: string | null;
+  budgetRange?: string | null;
+  budgetCurrency?: string | null;
+  timeline?: string | null;
+  attachmentsCount?: number;
   utmAttribution?: {
     utmSource?: string | null;
     utmMedium?: string | null;
@@ -230,9 +236,14 @@ export async function sendInternalLeadNotification(lead: LeadEmailPayload) {
 
 Reference: ${lead.referenceCode}
 Name: ${lead.name}
+Organization: ${lead.organization || "N/A"}
 Email: ${lead.email}
 Phone: ${lead.phone || "Not provided"}
 Topic: ${lead.topic}
+Primary Service: ${lead.primaryService || lead.topic}
+Budget: ${lead.budgetCurrency ? `${lead.budgetCurrency} (${lead.budgetRange})` : "Standard"}
+Timeline: ${lead.timeline || "Standard"}
+Attachments: ${lead.attachmentsCount || 0}
 
 Message:
 ${lead.message}
@@ -262,9 +273,14 @@ ${leadAdminUrl}
 
       <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 14px;">
         <tr>
-          <td style="padding: 8px 0; color: #64748b; width: 120px; font-weight: 500;">Client Name:</td>
+          <td style="padding: 8px 0; color: #64748b; width: 140px; font-weight: 500;">Client Name:</td>
           <td style="padding: 8px 0; color: #0f172a; font-weight: 600;">${lead.name}</td>
         </tr>
+        ${lead.organization ? `
+        <tr>
+          <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Organization:</td>
+          <td style="padding: 8px 0; color: #0f172a; font-weight: 600;">${lead.organization}</td>
+        </tr>` : ''}
         <tr>
           <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Email:</td>
           <td style="padding: 8px 0;"><a href="mailto:${lead.email}" style="color: #0284c7; text-decoration: none;">${lead.email}</a></td>
@@ -273,6 +289,21 @@ ${leadAdminUrl}
           <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Phone:</td>
           <td style="padding: 8px 0; color: #0f172a;">${lead.phone || '<span style="color: #94a3b8;">Not provided</span>'}</td>
         </tr>
+        ${lead.budgetRange ? `
+        <tr>
+          <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Budget Scope:</td>
+          <td style="padding: 8px 0; color: #0f172a; font-weight: 600;">${lead.budgetCurrency || "KES"} ${lead.budgetRange}</td>
+        </tr>` : ''}
+        ${lead.timeline ? `
+        <tr>
+          <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Timeline Urgency:</td>
+          <td style="padding: 8px 0; color: #0f172a;">${lead.timeline}</td>
+        </tr>` : ''}
+        ${lead.attachmentsCount ? `
+        <tr>
+          <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Attachments:</td>
+          <td style="padding: 8px 0; color: #0f172a;">${lead.attachmentsCount} file(s) attached</td>
+        </tr>` : ''}
         <tr>
           <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Campaign Source:</td>
           <td style="padding: 8px 0; color: #0f172a;">${lead.utmAttribution?.utmSource || "Direct / Organic"}</td>
@@ -280,7 +311,7 @@ ${leadAdminUrl}
       </table>
 
       <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; margin-bottom: 28px;">
-        <span style="display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; font-weight: 700; margin-bottom: 8px;">Enquiry Message</span>
+        <span style="display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; font-weight: 700; margin-bottom: 8px;">Enquiry Summary / Scope</span>
         <p style="font-size: 14px; line-height: 1.6; color: #1e293b; margin: 0; white-space: pre-wrap;">${lead.message}</p>
       </div>
 

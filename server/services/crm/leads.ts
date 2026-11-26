@@ -1,7 +1,9 @@
 import { db } from "@/server/db";
 import { LeadStatus, Prisma, NotificationType, NotificationSeverity, RoleName } from "@prisma/client";
-import { ContactEnquiryInput } from "@/lib/validations/contact";
+import { ContactEnquiryInput, SmartWizardEnquiryInput } from "@/lib/validations/contact";
 import { createAdminNotification } from "@/server/services/notifications";
+import { getServiceById, getProductById } from "@/config/wizard/services";
+import { subscribe } from "@/server/services/newsletter/subscribers";
 
 /**
  * Generates a human-friendly unique reference code: MSD-YYYY-XXXX
@@ -162,9 +164,240 @@ export async function createLead(input: ContactEnquiryInput) {
   };
 }
 
+/**
+ * Transactionally creates a new Lead from the Smart Enquiry Wizard.
+ */
+export async function createSmartWizardLead(input: SmartWizardEnquiryInput) {
+  const normalizedEmail = input.contact.workEmail.trim().toLowerCase();
+
+  // Determine Primary & Additional Services
+  const primaryServiceId = input.selectedServices[0] || (input.primaryService as any) || "web-development";
+  const primaryServiceDef = getServiceById(primaryServiceId as any);
+  const primaryServiceName = primaryServiceDef?.name || "Website Development & SEO";
+
+  let topic = primaryServiceName;
+  if (input.intent === "services") {
+    if (input.selectedServices.length > 1) {
+      topic = `${primaryServiceDef?.shortName || primaryServiceName} + ${input.selectedServices.length - 1} more`;
+    }
+  } else if (input.intent === "product") {
+    const prod = input.selectedProduct ? getProductById(input.selectedProduct) : null;
+    topic = `${prod ? prod.name : "Software Product"} Enquiry`;
+  } else if (input.intent === "partnership") {
+    topic = "Strategic Partnership";
+  } else {
+    topic = "General Consultation / Other";
+  }
+
+  // Deduplication check: Same email and topic within last 5 minutes
+  const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
+  const recentDuplicate = await db.lead.findFirst({
+    where: {
+      normalizedEmail,
+      topic,
+      createdAt: { gte: fiveMinutesAgo },
+    },
+    include: {
+      utmAttribution: true,
+      events: true,
+      attachments: true,
+    },
+  });
+
+  if (recentDuplicate) {
+    return {
+      lead: recentDuplicate,
+      isDuplicate: true,
+    };
+  }
+
+  const referenceCode = await generateReferenceCode();
+
+  // Construct comprehensive textual summary for fallback & email notifications
+  const summaryLines: string[] = [];
+  summaryLines.push(`Brand / Organization: ${input.business.brandName}`);
+  summaryLines.push(`Industry: ${input.business.industry}`);
+  summaryLines.push(`Location: ${input.business.location}`);
+  summaryLines.push(`Target Audience: ${input.business.targetAudience.toUpperCase()}`);
+  summaryLines.push(`Enquiry Intent: ${input.intent.toUpperCase()}`);
+
+  if (input.selectedServices.length > 0) {
+    const serviceNames = input.selectedServices
+      .map((sid) => getServiceById(sid as any)?.name || sid)
+      .join(", ");
+    summaryLines.push(`Requested Services: ${serviceNames}`);
+  }
+
+  if (input.intent === "product" && input.selectedProduct) {
+    summaryLines.push(`Selected Product: ${getProductById(input.selectedProduct)?.name || input.selectedProduct}`);
+  }
+
+  summaryLines.push(`Budget: ${input.budget.currency} (${input.budget.budgetRange})`);
+  summaryLines.push(`Timeline / Urgency: ${input.budget.urgency}`);
+  summaryLines.push(`Preferred Consultation: ${input.budget.consultationFormat}`);
+
+  if (input.business.briefDescription) {
+    summaryLines.push(`\nBusiness Overview:\n${input.business.briefDescription}`);
+  }
+
+  if (input.materials?.markdownBrief) {
+    summaryLines.push(`\nProject Brief (Markdown):\n${input.materials.markdownBrief}`);
+  }
+
+  const generatedMessage = summaryLines.join("\n");
+
+  const result = await db.$transaction(async (tx) => {
+    // 1. Create Lead with extended fields
+    const lead = await tx.lead.create({
+      data: {
+        referenceCode,
+        name: input.contact.fullName.trim(),
+        email: input.contact.workEmail.trim(),
+        normalizedEmail,
+        phone: input.contact.phone?.trim() || null,
+        topic,
+        message: generatedMessage,
+        status: LeadStatus.NEW,
+        sourceChannel: "smart-wizard",
+        landingPage: input.landingPage || "/contact",
+
+        organization: input.contact.organization?.trim() || input.business.brandName.trim() || null,
+        primaryService: primaryServiceName,
+        additionalServices: input.selectedServices,
+        enquiryType: input.intent,
+        industry: input.business.industry || null,
+        budgetRange: input.budget.budgetRange || null,
+        budgetCurrency: input.budget.currency || "KES",
+        timeline: input.budget.urgency || null,
+        targetLaunchDate: input.budget.targetLaunchDate ? new Date(input.budget.targetLaunchDate) : null,
+        preferredContactMode: input.contact.preferredChannel || "email",
+        clientBriefMarkdown: input.materials?.markdownBrief || null,
+        wizardVersion: "2.0.0",
+        structuredEnquiry: {
+          intent: input.intent,
+          business: input.business,
+          selectedServices: input.selectedServices,
+          serviceAnswers: input.serviceAnswers,
+          materials: input.materials,
+          budget: input.budget,
+          contact: input.contact,
+        },
+      },
+    });
+
+    // 2. Attachments
+    if (input.materials?.files && input.materials.files.length > 0) {
+      await tx.leadAttachment.createMany({
+        data: input.materials.files.map((file) => ({
+          leadId: lead.id,
+          fileName: file.fileName,
+          fileSize: file.fileSize,
+          mimeType: file.mimeType,
+          storagePath: file.storagePath,
+          storageProvider: file.storageProvider || "local",
+        })),
+      });
+    }
+
+    // 3. Create Initial LeadEvent
+    const attachmentCount = input.materials?.files?.length || 0;
+    await tx.leadEvent.create({
+      data: {
+        leadId: lead.id,
+        eventType: "LEAD_CREATED",
+        description: `Smart Enquiry Wizard submitted for "${topic}" with ${attachmentCount} attachment(s) and structured brief`,
+      },
+    });
+
+    // 4. UTM Attribution
+    const hasAttribution = Boolean(
+      input.utmSource ||
+      input.utmMedium ||
+      input.utmCampaign ||
+      input.utmTerm ||
+      input.utmContent ||
+      input.referrer ||
+      input.landingPage ||
+      input.firstTouchSource ||
+      input.lastTouchSource
+    );
+
+    if (hasAttribution) {
+      const now = new Date();
+      await tx.uTMAttribution.create({
+        data: {
+          leadId: lead.id,
+          utmSource: input.utmSource || input.lastTouchSource || input.firstTouchSource || null,
+          utmMedium: input.utmMedium || input.lastTouchMedium || input.firstTouchMedium || null,
+          utmCampaign: input.utmCampaign || input.lastTouchCampaign || input.firstTouchCampaign || null,
+          utmTerm: input.utmTerm || input.lastTouchTerm || input.firstTouchTerm || null,
+          utmContent: input.utmContent || input.lastTouchContent || input.firstTouchContent || null,
+          referrer: input.referrer || input.lastTouchReferrer || input.firstTouchReferrer || null,
+          landingPath: input.landingPage || input.lastTouchLanding || input.firstTouchLanding || null,
+
+          firstTouchSource: input.firstTouchSource || input.utmSource || null,
+          firstTouchMedium: input.firstTouchMedium || input.utmMedium || null,
+          firstTouchCampaign: input.firstTouchCampaign || input.utmCampaign || null,
+          firstTouchTerm: input.firstTouchTerm || input.utmTerm || null,
+          firstTouchContent: input.firstTouchContent || input.utmContent || null,
+          firstTouchReferrer: input.firstTouchReferrer || input.referrer || null,
+          firstTouchLanding: input.firstTouchLanding || input.landingPage || null,
+          firstTouchTimestamp: input.firstTouchTimestamp ? new Date(input.firstTouchTimestamp) : now,
+
+          lastTouchSource: input.lastTouchSource || input.utmSource || null,
+          lastTouchMedium: input.lastTouchMedium || input.utmMedium || null,
+          lastTouchCampaign: input.lastTouchCampaign || input.utmCampaign || null,
+          lastTouchTerm: input.lastTouchTerm || input.utmTerm || null,
+          lastTouchContent: input.lastTouchContent || input.utmContent || null,
+          lastTouchReferrer: input.lastTouchReferrer || input.referrer || null,
+          lastTouchLanding: input.lastTouchLanding || input.landingPage || null,
+          lastTouchTimestamp: input.lastTouchTimestamp ? new Date(input.lastTouchTimestamp) : now,
+        },
+      });
+    }
+
+    return lead;
+  });
+
+  // Newsletter subscription if consented
+  if (input.contact.newsletterConsent) {
+    try {
+      await subscribe({
+        email: input.contact.workEmail.trim(),
+        name: input.contact.fullName.trim(),
+        consentSource: "contact-wizard",
+      });
+    } catch (nlErr) {
+      console.warn("Non-fatal: newsletter opt-in failed for lead:", nlErr);
+    }
+  }
+
+  // Trigger admin notification
+  try {
+    await createAdminNotification({
+      type: NotificationType.NEW_LEAD,
+      severity: NotificationSeverity.INFO,
+      title: `Wizard Enquiry: ${result.name} (${input.business.brandName})`,
+      message: `Topic: ${result.topic} • Budget: ${input.budget.currency} • Ref: ${result.referenceCode}`,
+      linkUrl: `/master/leads/${result.id}`,
+      targetRole: RoleName.ADMIN,
+      idempotencyKey: `lead_${result.id}`,
+    });
+  } catch (notifErr) {
+    console.error("Non-blocking notification error on lead creation:", notifErr);
+  }
+
+  return {
+    lead: result,
+    isDuplicate: false,
+  };
+}
+
 export interface GetLeadsFilter {
   status?: LeadStatus | "ALL";
   search?: string;
+  service?: string;
+  enquiryType?: string;
   page?: number;
   pageSize?: number;
 }
@@ -183,13 +416,26 @@ export async function getLeads(filter: GetLeadsFilter = {}) {
     where.status = filter.status;
   }
 
+  if (filter.service && filter.service !== "ALL") {
+    where.OR = [
+      { primaryService: { contains: filter.service, mode: "insensitive" } },
+      { topic: { contains: filter.service, mode: "insensitive" } },
+    ];
+  }
+
+  if (filter.enquiryType && filter.enquiryType !== "ALL") {
+    where.enquiryType = filter.enquiryType;
+  }
+
   if (filter.search && filter.search.trim().length > 0) {
     const term = filter.search.trim();
     where.OR = [
+      ...(where.OR || []),
       { name: { contains: term, mode: "insensitive" } },
       { email: { contains: term, mode: "insensitive" } },
       { referenceCode: { contains: term, mode: "insensitive" } },
       { topic: { contains: term, mode: "insensitive" } },
+      { organization: { contains: term, mode: "insensitive" } },
     ];
   }
 
@@ -204,8 +450,11 @@ export async function getLeads(filter: GetLeadsFilter = {}) {
           select: { id: true, name: true, email: true },
         },
         utmAttribution: true,
+        attachments: {
+          select: { id: true, fileName: true, fileSize: true },
+        },
         _count: {
-          select: { events: true, notes: true },
+          select: { events: true, notes: true, attachments: true },
         },
       },
     }),
@@ -222,7 +471,7 @@ export async function getLeads(filter: GetLeadsFilter = {}) {
 }
 
 /**
- * Retrieves a single lead by ID with full details, events timeline, notes, and UTM data.
+ * Retrieves a single lead by ID with full details, events timeline, notes, attachments, and UTM data.
  */
 export async function getLeadById(id: string) {
   return db.lead.findUnique({
@@ -241,6 +490,9 @@ export async function getLeadById(id: string) {
             select: { id: true, name: true, email: true },
           },
         },
+      },
+      attachments: {
+        orderBy: { createdAt: "asc" },
       },
       utmAttribution: true,
     },
