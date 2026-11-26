@@ -44,6 +44,7 @@ export function TopBarLoader() {
   const [progress, setProgress] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
   const [isFinishing, setIsFinishing] = useState(false);
+  const [isFullPageActive, setIsFullPageActive] = useState(false);
 
   const shouldAnimate = useMotionPreference();
   const trickleInterval = useRef<NodeJS.Timeout | null>(null);
@@ -60,27 +61,6 @@ export function TopBarLoader() {
     }
   }, []);
 
-  const start = useCallback(() => {
-    clearTimers();
-    setIsFinishing(false);
-    setIsVisible(true);
-    setProgress(18);
-
-    // Progressive trickle animation (NProgress style)
-    trickleInterval.current = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 88) return prev;
-        const increment = prev < 50 ? Math.random() * 12 + 6 : Math.random() * 4 + 1.5;
-        return Math.min(prev + increment, 88);
-      });
-    }, 220);
-
-    // Safety timeout: auto-finish after 8s in case navigation hangs or cancels
-    timeoutGuard.current = setTimeout(() => {
-      finish();
-    }, 8000);
-  }, [clearTimers]);
-
   const finish = useCallback(() => {
     clearTimers();
     setIsFinishing(true);
@@ -93,7 +73,49 @@ export function TopBarLoader() {
         setProgress(0);
         setIsFinishing(false);
       }, 300);
+    }, 200);
+  }, [clearTimers]);
+
+  const start = useCallback(() => {
+    // If full page loader is active, do not display top bar loader simultaneously
+    if (isFullPageActive) return;
+
+    clearTimers();
+    setIsFinishing(false);
+    setIsVisible(true);
+    setProgress(20);
+
+    // Progressive trickle animation
+    trickleInterval.current = setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 88) return prev;
+        const increment = prev < 50 ? Math.random() * 12 + 6 : Math.random() * 4 + 1.5;
+        return Math.min(prev + increment, 88);
+      });
     }, 220);
+
+    // Safety timeout: auto-finish after 8s in case navigation hangs or cancels
+    timeoutGuard.current = setTimeout(() => {
+      finish();
+    }, 8000);
+  }, [clearTimers, finish, isFullPageActive]);
+
+  // Synchronize with FullPageLoader state to enforce mutual exclusion
+  useEffect(() => {
+    const handleFullPageChange = (e: Event) => {
+      const active = Boolean((e as CustomEvent)?.detail?.active);
+      setIsFullPageActive(active);
+      if (active) {
+        clearTimers();
+        setIsVisible(false);
+        setProgress(0);
+      }
+    };
+
+    window.addEventListener("megascript-fullpage-loader-state", handleFullPageChange);
+    return () => {
+      window.removeEventListener("megascript-fullpage-loader-state", handleFullPageChange);
+    };
   }, [clearTimers]);
 
   // Listen to custom start/complete events
@@ -173,6 +195,10 @@ export function TopBarLoader() {
     };
   }, [start]);
 
+  if (isFullPageActive) {
+    return null;
+  }
+
   if (!isVisible && progress === 0) {
     return (
       <Suspense fallback={null}>
@@ -187,6 +213,7 @@ export function TopBarLoader() {
         <RouteChangeObserver onRouteComplete={finish} />
       </Suspense>
 
+      {/* Plain Solid Blue Bar with Subtle Elevation Glow */}
       <div
         role="progressbar"
         aria-label="Page loading progress"
@@ -196,24 +223,16 @@ export function TopBarLoader() {
         className="fixed top-0 left-0 right-0 h-[3px] z-[9999] pointer-events-none origin-left"
         style={{
           transform: `scaleX(${progress / 100})`,
-          opacity: isVisible ? 1 : 0,
-          background: "linear-gradient(90deg, #0284c7 0%, #38bdf8 80%, #ea580c 100%)",
-          boxShadow: isVisible ? "0 0 10px #0284c7, 0 0 5px #38bdf8" : "none",
+          opacity: isVisible && !isFullPageActive ? 1 : 0,
+          backgroundColor: "#0284c7",
+          boxShadow: isVisible && !isFullPageActive ? "0 0 8px rgba(2, 132, 199, 0.55)" : "none",
           transition: isFinishing
             ? "transform 180ms ease-out, opacity 250ms ease-out 180ms"
             : shouldAnimate
             ? "transform 250ms cubic-bezier(0.4, 0, 0.2, 1), opacity 150ms ease-in"
             : "opacity 100ms ease",
         }}
-      >
-        {/* Glowing tip indicator */}
-        <div
-          className="absolute right-0 top-0 bottom-0 w-24 h-[3px] opacity-80"
-          style={{
-            boxShadow: "0 0 12px 2px #0284c7",
-          }}
-        />
-      </div>
+      />
     </>
   );
 }
