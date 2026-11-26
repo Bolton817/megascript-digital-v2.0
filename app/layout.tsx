@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { LoadingProvider } from "@/components/providers/LoadingProvider";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { PublicFooter } from "@/components/layout/PublicFooter";
 import { AppearanceCustomizer } from "@/components/layout/AppearanceCustomizer";
@@ -122,24 +123,26 @@ export default function RootLayout({
       </head>
       <body className={`${inter.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} min-h-screen flex flex-col bg-background text-foreground font-sans antialiased selection:bg-primary-subtle selection:text-primary`}>
         <ThemeProvider>
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary font-medium text-sm"
-          >
-            Skip to main content
-          </a>
-          <ScrollProgressBar />
-          <PublicHeader />
-          <UTMTracker />
-          <ConsentTagLoader />
-          <CookieConsentBanner />
-          <div id="main-content" className="flex-1">
-            {children}
-          </div>
-          <PublicFooter />
-          <AppearanceCustomizer />
-          <CommunicationHub />
-          <TonyWidget />
+          <LoadingProvider>
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary font-medium text-sm"
+            >
+              Skip to main content
+            </a>
+            <ScrollProgressBar />
+            <PublicHeader />
+            <UTMTracker />
+            <ConsentTagLoader />
+            <CookieConsentBanner />
+            <div id="main-content" className="flex-1">
+              {children}
+            </div>
+            <PublicFooter />
+            <AppearanceCustomizer />
+            <CommunicationHub />
+            <TonyWidget />
+          </LoadingProvider>
         </ThemeProvider>
       </body>
     </html>
