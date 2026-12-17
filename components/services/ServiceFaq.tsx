@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
+import { IllustratedFeatureImage } from "@/components/ui/IllustratedFeatureImage";
 import { ChevronDown, HelpCircle } from "lucide-react";
 
 interface FaqItem {
@@ -25,20 +26,27 @@ export function ServiceFaq({ faqs, serviceName }: ServiceFaqProps) {
   return (
     <Section spacing="lg" variant="default" id="faqs">
       <Container size="lg">
-        <div className="max-w-3xl mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-mono font-medium mb-3">
-            <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Commercial &amp; Technical Clarity</span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-4 space-y-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-mono font-medium">
+              <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Commercial &amp; Technical Clarity</span>
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+              Frequently Asked Questions About {serviceName}
+            </h2>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Straightforward answers regarding process, asset ownership, commercial boundaries, and delivery expectations.
+            </p>
+            <IllustratedFeatureImage
+              assetId="faq-3d-blue-question-mark-thinker"
+              sizes="220px"
+              className="w-full max-w-[220px] mx-auto lg:mx-0 pt-4"
+              parallax={{ mode: "section", distance: 24 }}
+            />
           </div>
-          <h2 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-            Frequently Asked Questions About {serviceName}
-          </h2>
-          <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">
-            Straightforward answers regarding process, asset ownership, commercial boundaries, and delivery expectations.
-          </p>
-        </div>
 
-        <div className="max-w-3xl rounded-3xl border border-border bg-surface p-6 sm:p-8 shadow-card divide-y divide-border">
+          <div className="lg:col-span-8 rounded-3xl border border-border bg-surface p-6 sm:p-8 shadow-card divide-y divide-border">
           {faqs.map((faq, idx) => {
             const isOpen = openIndex === idx;
             const contentId = `faq-content-${idx}`;
@@ -79,6 +87,7 @@ export function ServiceFaq({ faqs, serviceName }: ServiceFaqProps) {
               </div>
             );
           })}
+          </div>
         </div>
       </Container>
     </Section>

@@ -294,7 +294,7 @@ export async function createSmartWizardLead(input: SmartWizardEnquiryInput) {
           fileSize: file.fileSize,
           mimeType: file.mimeType,
           storagePath: file.storagePath,
-          storageProvider: file.storageProvider || "local",
+          storageProvider: file.storageProvider || "supabase",
         })),
       });
     }

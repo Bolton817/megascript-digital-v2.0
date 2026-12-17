@@ -66,7 +66,7 @@ export function DataInventoryView() {
                 <td className="p-3.5 font-bold text-foreground">Admin OTP & Authentication</td>
                 <td className="p-3.5">Allowlisted email, session tokens, IP address</td>
                 <td className="p-3.5">Access control and 15-minute idle protection</td>
-                <td className="p-3.5"><span className="px-2 py-0.5 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400 font-mono text-[10px]">Security / Legal Obligation</span></td>
+                <td className="p-3.5"><span className="px-2 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 font-mono text-[10px]">Security / Legal Obligation</span></td>
                 <td className="p-3.5">Session: 1h / Idle: 15m</td>
               </tr>
               <tr>

@@ -7,6 +7,7 @@ import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { IllustratedFeatureImage } from "@/components/ui/IllustratedFeatureImage";
 
 export interface TestimonialItem {
   id: string;
@@ -66,7 +67,7 @@ export function TestimonialsSection({ testimonials = [] }: TestimonialsSectionPr
     >
       <Container size="lg">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between mb-12 sm:mb-16 gap-6">
           <div className="max-w-2xl">
             <Badge variant="outline" className="mb-3 text-xs font-semibold uppercase tracking-wider text-primary border-primary/20 bg-primary/5">
               Client Perspectives
@@ -79,13 +80,21 @@ export function TestimonialsSection({ testimonials = [] }: TestimonialsSectionPr
                 ? "Verifiable feedback from business owners and operational leaders who rely on MegaScript Digital."
                 : "Honest feedback standards and direct reference integrity for all client engagements."}
             </p>
+            <div className="pt-5">
+              <Link href="/portfolio">
+                <Button variant="outline" size="sm" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                  Explore Verified Work
+                </Button>
+              </Link>
+            </div>
           </div>
 
-          <Link href="/portfolio" className="self-start md:self-auto">
-            <Button variant="outline" size="sm" rightIcon={<ArrowRight className="h-4 w-4" />}>
-              Explore Verified Work
-            </Button>
-          </Link>
+          <IllustratedFeatureImage
+            assetId="woman-celebrating-success-joyful"
+            sizes="220px"
+            className="w-full max-w-[220px] hidden md:block shrink-0"
+            parallax={{ mode: "section", distance: 24 }}
+          />
         </div>
 
         {/* Dynamic Presentation: Live Testimonials Carousel OR Graceful Empty State */}

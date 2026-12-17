@@ -62,7 +62,7 @@ export function CookieConsentModal({ isOpen, onClose }: CookieConsentModalProps)
                 Cookie & Privacy Preferences
               </h2>
               <p className="text-xs text-muted-foreground">
-                Manage your tracking technologies and data permissions (KDPA 2019)
+                Choose which cookies and trackers you allow
               </p>
             </div>
           </div>
@@ -79,7 +79,7 @@ export function CookieConsentModal({ isOpen, onClose }: CookieConsentModalProps)
         {/* Modal Body / Categories List */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 text-xs scrollbar-thin">
           <p className="text-muted-foreground leading-relaxed">
-            MegaScript Digital respects your privacy choices. Under the Kenya Data Protection Act 2019, you have the right to decide whether optional analytics and marketing technologies may be stored on your device.
+            Choose whether to allow optional analytics and marketing cookies on your device.
           </p>
 
           {/* Category 1: Strictly Necessary */}
@@ -94,7 +94,7 @@ export function CookieConsentModal({ isOpen, onClose }: CookieConsentModalProps)
               </span>
             </div>
             <p className="text-muted-foreground leading-relaxed">
-              Required for core platform security, administrative authentication, session persistence, CSRF protection, and user appearance preferences (light/dark theme, reduced motion). These cookies cannot be turned off.
+              Essential for security, login sessions, and your theme preferences. Cannot be disabled.
             </p>
           </div>
 
@@ -116,7 +116,7 @@ export function CookieConsentModal({ isOpen, onClose }: CookieConsentModalProps)
               </label>
             </div>
             <p className="text-muted-foreground leading-relaxed">
-              Enables Google Analytics 4 (GA4) measurement. Collects aggregated, non-personally identifiable traffic metrics, pageviews, and bounce rates to help us understand how visitors discover and interact with our services.
+              Helps us understand site traffic and pageviews using Google Analytics 4 (GA4).
             </p>
           </div>
 
@@ -124,7 +124,7 @@ export function CookieConsentModal({ isOpen, onClose }: CookieConsentModalProps)
           <div className="rounded-xl border border-border p-4 bg-surface-subtle/50 space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <Target className="h-4 w-4 text-purple-500 shrink-0" aria-hidden="true" />
+                <Target className="h-4 w-4 text-accent shrink-0" aria-hidden="true" />
                 <span className="font-bold text-foreground text-sm">Marketing & Attribution</span>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
@@ -138,20 +138,20 @@ export function CookieConsentModal({ isOpen, onClose }: CookieConsentModalProps)
               </label>
             </div>
             <p className="text-muted-foreground leading-relaxed">
-              Enables Meta Pixel and Conversions API (CAPI) client-side attribution. Used to assess marketing campaign efficacy and relevant service recommendations. Sensitive personal data is hashed using SHA-256 before transmission.
+              Measures campaign performance with Meta Pixel and CAPI using hashed data.
             </p>
           </div>
 
           <div className="pt-2 text-xs text-muted-foreground">
-            Learn more about our data handling policies in our{" "}
+            See our{" "}
             <Link
               href="/privacy-policy"
               onClick={onClose}
               className="text-primary underline hover:text-primary-hover font-semibold"
             >
               Privacy Policy
-            </Link>
-            .
+            </Link>{" "}
+            for details.
           </div>
         </div>
 

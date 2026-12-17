@@ -1,4 +1,5 @@
 import { db } from "@/server/db";
+import { getPublicBusinessSettings } from "@/server/services/site-settings";
 
 /**
  * Immutable Platform Safety Guardrails (TDD Sheet 081)
@@ -63,11 +64,9 @@ Answer the visitor directly. Use bullets only when they make an answer easier to
  */
 export const VERIFIED_COMMERCIAL_FACTS = {
   agencyName: "MegaScript Digital",
-  location: "Bihi Towers, 5th Floor, Suite 04, Moi Avenue, Nairobi, Kenya",
+  location: "Nairobi, Kenya",
   officeHours: "Monday to Friday, 8:00 AM to 5:00 PM EAT",
-  phone: "+254 712 345 678",
-  whatsapp: "+254 712 345 678",
-  email: "contact@megascriptdigital.co.ke",
+  email: "info@megascriptdigital.co.ke",
   standardWebsiteGuide: "KSh 35,000 - 125,000",
   standardWebsiteTimeline: "2 to 6 weeks",
   customAppsNote: "Bespoke web applications and mobile apps are individually scoped after discovery",
@@ -123,6 +122,7 @@ export async function assembleTonySystemPrompt(
   options: PromptAssemblyOptions = {}
 ): Promise<{ systemPrompt: string; promptVersionId: string; version: string }> {
   const promptRecord = await getOrSeedCanonicalPrompt();
+  const siteSettings = await getPublicBusinessSettings();
 
   const sections: string[] = [];
 
@@ -132,17 +132,29 @@ export async function assembleTonySystemPrompt(
   // 2. Active Canonical Prompt Content
   sections.push(`CANONICAL SYSTEM POLICY (Version ${promptRecord.version}):\n${promptRecord.promptContent}`);
 
-  // 3. Verified Business Facts
-  sections.push(`VERIFIED COMMERCIAL FACTS:
-- Agency: ${VERIFIED_COMMERCIAL_FACTS.agencyName}
-- Physical Office: ${VERIFIED_COMMERCIAL_FACTS.location}
-- Business Hours: ${VERIFIED_COMMERCIAL_FACTS.officeHours}
-- Phone / WhatsApp: ${VERIFIED_COMMERCIAL_FACTS.phone}
-- Email: ${VERIFIED_COMMERCIAL_FACTS.email}
-- Indicative Standard Website Pricing: ${VERIFIED_COMMERCIAL_FACTS.standardWebsiteGuide} (Discovery & formal quote required)
-- Indicative Website Timeline: ${VERIFIED_COMMERCIAL_FACTS.standardWebsiteTimeline}
-- Custom Web/Mobile Apps: ${VERIFIED_COMMERCIAL_FACTS.customAppsNote}
-- Enquiry Response Window: ${VERIFIED_COMMERCIAL_FACTS.responseWindow}`);
+  // 3. Verified Business Facts (sourced dynamically from SiteSettings)
+  const factLines = [
+    `- Agency: ${siteSettings.brandName}`,
+    `- Operating Base: ${siteSettings.location || VERIFIED_COMMERCIAL_FACTS.location}`,
+  ];
+  if (siteSettings.hours) {
+    factLines.push(`- Business Hours: ${siteSettings.hours}`);
+  }
+  if (siteSettings.phone) {
+    factLines.push(`- Telephone: ${siteSettings.phone}`);
+  }
+  if (siteSettings.whatsapp) {
+    factLines.push(`- WhatsApp: ${siteSettings.whatsapp}`);
+  }
+  factLines.push(
+    `- Email: ${siteSettings.publicEmail}`,
+    `- Contact Page: /contact`,
+    `- Indicative Standard Website Pricing: KSh ${siteSettings.pricingMinKsh.toLocaleString()} - ${siteSettings.pricingMaxKsh.toLocaleString()} (Discovery & formal quote required)`,
+    `- Indicative Website Timeline: ${VERIFIED_COMMERCIAL_FACTS.standardWebsiteTimeline}`,
+    `- Custom Web/Mobile Apps: ${VERIFIED_COMMERCIAL_FACTS.customAppsNote}`,
+    `- Enquiry Response Window: ${VERIFIED_COMMERCIAL_FACTS.responseWindow}`
+  );
+  sections.push(`VERIFIED COMMERCIAL FACTS:\n${factLines.join("\n")}`);
 
   // 4. Current Page Context (if supplied)
   if (options.route || options.pageTitle) {

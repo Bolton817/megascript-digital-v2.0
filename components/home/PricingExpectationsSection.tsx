@@ -7,6 +7,7 @@ import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { IllustratedFeatureImage } from "@/components/ui/IllustratedFeatureImage";
 import { useScrollAnimation } from "@/lib/motion/useScrollAnimation";
 import { motionPresets } from "@/lib/motion/presets";
 
@@ -114,6 +115,14 @@ export function PricingExpectationsSection() {
 
             {/* Guarantees & Clarifications (5 cols) */}
             <div className="lg:col-span-5 space-y-4">
+              <div className="rounded-3xl bg-surface-subtle border border-surface-border px-6 pt-6 overflow-hidden flex justify-center">
+                <IllustratedFeatureImage
+                  assetId="businessman-peeking-pointing-left"
+                  sizes="240px"
+                  className="w-full max-w-[240px]"
+                />
+              </div>
+
               <div className="p-6 sm:p-7 rounded-3xl bg-surface-subtle border border-surface-border space-y-3">
                 <div className="flex items-center gap-2 text-primary font-bold text-sm">
                   <ShieldCheck className="h-4 w-4" />

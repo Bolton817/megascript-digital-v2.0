@@ -7,7 +7,7 @@ import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { RoadmapPathSvg } from "@/components/visuals/RoadmapPathSvg";
+import { IllustratedFeatureImage } from "@/components/ui/IllustratedFeatureImage";
 import { useScrollAnimation } from "@/lib/motion/useScrollAnimation";
 import { motionPresets } from "@/lib/motion/presets";
 
@@ -79,29 +79,39 @@ export function HowToGetStartedSection() {
     <Section spacing="lg" variant="subtle" id="how-to-get-started">
       <div ref={sectionRef}>
         <Container size="lg">
-          {/* Section Header */}
-          <div className="section-header flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-12 gap-6">
-            <div className="max-w-2xl">
-              <Badge variant="outline" className="mb-3 text-xs font-semibold uppercase tracking-wider text-primary border-primary/20 bg-primary/5">
-                Predictable Roadmap
-              </Badge>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground font-display">
-                How to Get Started
-              </h2>
-              <p className="mt-3 text-base sm:text-lg text-muted-foreground leading-relaxed">
-                An eight-step engineering roadmap from initial conversation to production launch and complete client handover.
-              </p>
+          {/* Section Header (Text Left + Visual Right) */}
+          <div className="section-header grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-10 sm:mb-12">
+            <div className="lg:col-span-8 space-y-4">
+              <div>
+                <Badge variant="outline" className="mb-3 text-xs font-semibold uppercase tracking-wider text-primary border-primary/20 bg-primary/5">
+                  Predictable Roadmap
+                </Badge>
+                <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground font-display">
+                  How to Get Started
+                </h2>
+                <p className="mt-3 text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
+                  An eight-step engineering roadmap from initial conversation to production launch and complete client handover.
+                </p>
+              </div>
+
+              <div>
+                <Link href="/contact">
+                  <Button variant="primary" size="sm" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                    Start with Step 01
+                  </Button>
+                </Link>
+              </div>
             </div>
 
-            <Link href="/contact" className="self-start md:self-auto">
-              <Button variant="primary" size="sm" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                Start with Step 01
-              </Button>
-            </Link>
+            <div className="lg:col-span-4 flex justify-center lg:justify-end">
+              <IllustratedFeatureImage
+                assetId="idea-to-opportunity-stairs-doorway"
+                sizes="(max-width: 1024px) 70vw, 280px"
+                className="w-full max-w-[280px]"
+                parallax={{ mode: "section", distance: 30 }}
+              />
+            </div>
           </div>
-
-          {/* Progressive Scroll-Drawn SVG Roadmap Track */}
-          <RoadmapPathSvg className="mb-4 hidden sm:block" />
 
           {/* 8-Step Timeline Grid (4 cols on desktop, 2 on tablet, 1 on mobile) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">

@@ -134,7 +134,7 @@ export const smartWizardEnquirySchema = z.object({
             fileSize: z.number(),
             mimeType: z.string(),
             storagePath: z.string(),
-            storageProvider: z.string().optional().default("local"),
+            storageProvider: z.string().optional().default("supabase"),
           })
         )
         .optional()

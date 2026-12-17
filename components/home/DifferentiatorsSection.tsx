@@ -14,7 +14,7 @@ import {
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
-import { DifferentiatorSchematicSvg } from "@/components/visuals/DifferentiatorSchematicSvg";
+import { IllustratedFeatureImage } from "@/components/ui/IllustratedFeatureImage";
 import { useScrollAnimation } from "@/lib/motion/useScrollAnimation";
 import { useMotionPreference } from "@/lib/motion/useMotionPreference";
 
@@ -144,8 +144,12 @@ export function DifferentiatorsSection() {
                 We provide absolute clarity between standard website foundations and specialized, custom-scoped engineering capabilities.
               </p>
 
-              {/* Dynamic Interactive SVG Schematic */}
-              <DifferentiatorSchematicSvg activeStep={activeCardIndex} />
+              {/* Modern Digital Transformation Illustration */}
+              <IllustratedFeatureImage
+                assetId="digital-transformation-pixel-to-3d-trex"
+                sizes="(max-width: 1024px) 75vw, 320px"
+                className="w-full max-w-[320px] mx-auto lg:mx-0 pt-2"
+              />
             </div>
 
             {/* Right Scrollable Cards Column */}

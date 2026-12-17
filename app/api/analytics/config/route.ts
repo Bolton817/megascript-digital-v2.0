@@ -31,8 +31,8 @@ export async function GET() {
       }
     }
 
-    if (!ga4MeasurementId && process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID) {
-      ga4MeasurementId = process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID;
+    if (!ga4MeasurementId && process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID) {
+      ga4MeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
     }
 
     if (metaConn && metaConn.status === ConnectionStatus.CONNECTED && metaConn.encryptedSecretRef) {

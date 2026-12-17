@@ -219,7 +219,7 @@ export function AnalyticsDashboardClient({ initialReport }: AnalyticsDashboardCl
                 <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Inbound Leads
                 </span>
-                <div className="w-8 h-8 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-500">
+                <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400">
                   <UserCheck className="w-4 h-4" />
                 </div>
               </div>

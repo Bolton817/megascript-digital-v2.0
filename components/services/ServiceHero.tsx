@@ -4,6 +4,8 @@ import { ServiceData } from "@/config/services-data";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { IllustratedFeatureImage } from "@/components/ui/IllustratedFeatureImage";
+import { PngAssetId } from "@/config/png-assets";
 import { TechnicalDetailsModal } from "./TechnicalDetailsModal";
 import {
   ArrowRight,
@@ -20,8 +22,20 @@ interface ServiceHeroProps {
   service: ServiceData;
 }
 
+const SERVICE_HERO_ASSETS: Record<string, PngAssetId> = {
+  "website-development-seo": "seo-ranking-climb-google-search-bar",
+  "web-app-development": "system-integration-blue-plug-spark",
+  "mobile-app-development": "android-3d-mascot-icon",
+  "graphic-design": "creative-idea-layered-lightbulb",
+  "video-editing": "brand-marketing-megaphone-channels",
+  "google-maps-visibility": "google-maps-verified-storefront-3d",
+  "business-coaching": "idea-to-opportunity-stairs-doorway",
+};
+
 export function ServiceHero({ service }: ServiceHeroProps) {
   const isCore = service.category === "CORE";
+  const heroAssetId: PngAssetId =
+    SERVICE_HERO_ASSETS[service.slug] || "connected-systems-network-lightbulb";
 
   return (
     <section className="relative pt-20 pb-16 sm:pt-24 sm:pb-24 border-b border-border bg-gradient-to-b from-surface-muted/40 via-background to-background">
@@ -111,6 +125,13 @@ export function ServiceHero({ service }: ServiceHeroProps) {
           {/* Right Architecture / Engineering Spec Card */}
           <div className="lg:col-span-5">
             <div className="rounded-3xl border border-border bg-surface p-6 sm:p-8 shadow-card space-y-6">
+              <IllustratedFeatureImage
+                assetId={heroAssetId}
+                priority
+                sizes="(max-width: 1024px) 75vw, 240px"
+                className="w-full max-w-[240px] mx-auto"
+              />
+
               <div className="flex items-center justify-between pb-4 border-b border-border">
                 <div className="flex items-center gap-2">
                   <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />

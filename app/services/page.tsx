@@ -4,6 +4,7 @@ import { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
+import { IllustratedFeatureImage } from "@/components/ui/IllustratedFeatureImage";
 import { SERVICES_DATA } from "@/config/services-data";
 import {
   Globe,
@@ -46,17 +47,28 @@ export default function ServicesCatalogPage() {
       {/* Header */}
       <section className="pt-20 pb-12 sm:pt-24 sm:pb-16 border-b border-border bg-gradient-to-b from-surface-muted/40 via-background to-background">
         <Container size="lg">
-          <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-mono font-medium">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>Full Engineering &amp; Creative Capabilities</span>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-mono font-medium">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>Full Engineering &amp; Creative Capabilities</span>
+              </div>
+              <h1 className="font-display text-3xl sm:text-5xl font-black tracking-tight text-foreground">
+                Services &amp; Digital Engineering
+              </h1>
+              <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
+                We engineer dependable digital systems designed to clarify what you do, streamline operations, and support sustainable business growth.
+              </p>
             </div>
-            <h1 className="font-display text-3xl sm:text-5xl font-black tracking-tight text-foreground">
-              Services &amp; Digital Engineering
-            </h1>
-            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
-              We engineer dependable digital systems designed to clarify what you do, streamline operations, and support sustainable business growth.
-            </p>
+            <div className="lg:col-span-5 flex justify-center lg:justify-end">
+              <IllustratedFeatureImage
+                assetId="connected-systems-network-lightbulb"
+                priority
+                sizes="(max-width: 1024px) 75vw, 300px"
+                className="w-full max-w-[300px]"
+                parallax={{ mode: "hero", distance: 36 }}
+              />
+            </div>
           </div>
         </Container>
       </section>

@@ -2,6 +2,8 @@ import React from "react";
 import { ProductData } from "@/config/products-data";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
+import { IllustratedFeatureImage } from "@/components/ui/IllustratedFeatureImage";
+import { PngAssetId } from "@/config/png-assets";
 import { ProductOutboundCta } from "./ProductOutboundCta";
 import { ShieldCheck, Server, Sparkles, Terminal, Layers, ArrowRight, CheckCircle2, Clock, Smartphone } from "lucide-react";
 
@@ -10,7 +12,16 @@ interface ProductHeroProps {
   outboundUrl?: string | null;
 }
 
+const PRODUCT_HERO_ASSETS: Record<string, PngAssetId> = {
+  fortress: "website-development-robot-hand-glass",
+  leaseflow: "system-integration-blue-plug-spark",
+  uzadigital: "ecommerce-storefront-laptop-3d",
+  "fm-scheduler": "announcement-3d-megaphone-yellow-card",
+};
+
 export function ProductHero({ product, outboundUrl }: ProductHeroProps) {
+  const heroAssetId: PngAssetId =
+    PRODUCT_HERO_ASSETS[product.slug] || "connected-systems-network-lightbulb";
   // Render distinctive visual composition diagram tailored to each product
   const renderProductIllustration = () => {
     switch (product.slug) {
@@ -276,8 +287,15 @@ export function ProductHero({ product, outboundUrl }: ProductHeroProps) {
             </div>
           </div>
 
-          {/* Right Column: Tailored Product Diagram Card */}
-          <div className="lg:col-span-5">
+          {/* Right Column: Feature Visual + Tailored Product Diagram Card */}
+          <div className="lg:col-span-5 space-y-6">
+            <IllustratedFeatureImage
+              assetId={heroAssetId}
+              priority
+              sizes="(max-width: 1024px) 75vw, 280px"
+              className="w-full max-w-[280px] mx-auto"
+              parallax={{ mode: "hero", distance: 26 }}
+            />
             {renderProductIllustration()}
           </div>
         </div>

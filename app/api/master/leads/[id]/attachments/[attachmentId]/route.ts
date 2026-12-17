@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requirePermission } from "@/features/auth/rbac";
 import { db } from "@/server/db";
-import { promises as fs } from "fs";
-import path from "path";
+import {
+  downloadEnquiryAttachment,
+  getSupabaseStorageConfig,
+} from "@/server/services/storage/supabase-storage";
 
 interface AttachmentRouteParams {
   params: Promise<{
@@ -36,38 +38,49 @@ export async function GET(
       );
     }
 
-    // 3. Resolve path and verify existence
-    const uploadDir = path.join(process.cwd(), "uploads", "enquiries");
-    const filePath = path.join(uploadDir, path.basename(attachment.storagePath));
-
-    try {
-      await fs.access(filePath);
-    } catch {
+    // 3. Enforce cloud storage retrieval only (never read local disk)
+    if (attachment.storageProvider !== "supabase") {
       return NextResponse.json(
-        { error: "Attachment file payload not found on disk" },
+        { error: "Attachment is unavailable in cloud storage" },
         { status: 404 }
       );
     }
 
-    const fileBuffer = await fs.readFile(filePath);
+    if (!getSupabaseStorageConfig()) {
+      console.error("[Attachment Download] Supabase Storage credentials are missing.");
+      return NextResponse.json(
+        { error: "Attachment storage service is not configured" },
+        { status: 503 }
+      );
+    }
 
-    // 4. Stream file with secure headers
-    return new NextResponse(fileBuffer, {
+    const downloadResult = await downloadEnquiryAttachment(attachment.storagePath);
+    if (!downloadResult.found) {
+      return NextResponse.json(
+        { error: "Attachment file payload not found in storage" },
+        { status: 404 }
+      );
+    }
+
+    // 4. Stream file securely from private bucket without exposing public URLs
+    return new NextResponse(new Uint8Array(downloadResult.buffer), {
       status: 200,
       headers: {
-        "Content-Type": attachment.mimeType || "application/octet-stream",
-        "Content-Length": attachment.fileSize.toString(),
+        "Content-Type": attachment.mimeType || downloadResult.contentType || "application/octet-stream",
+        "Content-Length": downloadResult.buffer.length.toString(),
         "Content-Disposition": `attachment; filename="${encodeURIComponent(
           attachment.fileName
         )}"`,
         "Cache-Control": "private, no-cache, no-store, must-revalidate",
+        "X-Content-Type-Options": "nosniff",
       },
     });
   } catch (error: any) {
     if (error?.digest?.startsWith?.("NEXT_REDIRECT")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    console.error("Attachment download error:", error);
+    const message = error instanceof Error ? error.message : "Unknown error";
+    console.error("[Attachment Download] Error:", message);
     return NextResponse.json(
       { error: "Could not retrieve attachment" },
       { status: 500 }

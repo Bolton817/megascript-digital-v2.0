@@ -7,7 +7,7 @@ import {
   X,
   RotateCcw,
   Globe,
-  Phone,
+  Mail,
   MessageSquare,
   AlertCircle,
   ExternalLink,
@@ -208,10 +208,10 @@ export function TonyChatPanel({
       {isHandoffRequested && (
         <div className="bg-primary/10 border-b border-primary/20 px-3.5 py-2 flex items-center justify-between text-xs text-primary">
           <div className="flex items-center gap-1.5 font-medium">
-            <Phone className="h-3 w-3" />
+            <Mail className="h-3 w-3 shrink-0" />
             <span>
               {isSwahili ? "Usaidizi wa moja kwa moja:" : "Direct human assistance:"}{" "}
-              <strong>+254 712 345 678</strong>
+              <strong>info@megascriptdigital.co.ke</strong>
             </span>
           </div>
           <Link

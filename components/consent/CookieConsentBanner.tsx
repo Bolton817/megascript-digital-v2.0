@@ -63,17 +63,17 @@ export function CookieConsentBanner() {
               </div>
               <div className="space-y-1">
                 <h3 className="text-xs sm:text-sm font-bold text-foreground">
-                  Your Privacy & Cookie Choices
+                  Cookie & Privacy Choices
                 </h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  We use cookies and telemetry to secure our website and understand how visitors explore our services in accordance with the Kenya Data Protection Act 2019. Optional analytics and marketing trackers remain disabled until you give consent.
+                  We use essential cookies to keep this site secure. Optional analytics and marketing cookies stay off unless you allow them.
                 </p>
                 <div className="pt-0.5">
                   <Link
                     href="/privacy-policy"
                     className="text-[11px] text-primary hover:underline font-semibold"
                   >
-                    Read our full Privacy Policy
+                    Privacy Policy
                   </Link>
                 </div>
               </div>

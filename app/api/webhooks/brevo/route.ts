@@ -1,6 +1,16 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/server/db";
 import { SubscriberStatus } from "@prisma/client";
+
+function timingSafeSecretMatch(provided: string, expected: string): boolean {
+  const providedBuf = Buffer.from(provided, "utf8");
+  const expectedBuf = Buffer.from(expected, "utf8");
+  if (providedBuf.length !== expectedBuf.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(providedBuf, expectedBuf);
+}
 
 interface BrevoWebhookEvent {
   event: string;
@@ -16,17 +26,28 @@ interface BrevoWebhookEvent {
 
 export async function POST(req: NextRequest) {
   try {
-    // 1. Optional Secret Verification
-    const configuredSecret = process.env.BREVO_WEBHOOK_SECRET;
-    if (configuredSecret && configuredSecret.trim().length > 0) {
-      const urlSecret = req.nextUrl.searchParams.get("secret");
+    // 1. Secret Verification (Strictly enforced in production)
+    const configuredSecret = process.env.BREVO_WEBHOOK_SECRET?.trim();
+    if (!configuredSecret) {
+      if (process.env.NODE_ENV === "production") {
+        console.error("[BREVO WEBHOOK] BREVO_WEBHOOK_SECRET is not configured in production.");
+        return NextResponse.json(
+          { error: "Webhook authentication is not configured" },
+          { status: 500 }
+        );
+      }
+      console.warn("[BREVO WEBHOOK] Running without BREVO_WEBHOOK_SECRET in non-production mode.");
+    } else {
+      const urlSecret = req.nextUrl.searchParams.get("secret")?.trim();
+      const rawAuthHeader = req.headers.get("authorization")?.trim();
+      const bearerSecret = rawAuthHeader?.replace(/^Bearer\s+/i, "").trim();
       const headerSecret =
-        req.headers.get("x-brevo-secret") ||
-        req.headers.get("x-sib-webhook-key") ||
-        req.headers.get("authorization");
+        req.headers.get("x-brevo-secret")?.trim() ||
+        req.headers.get("x-sib-webhook-key")?.trim() ||
+        bearerSecret;
 
       const providedSecret = urlSecret || headerSecret;
-      if (providedSecret !== configuredSecret) {
+      if (!providedSecret || !timingSafeSecretMatch(providedSecret, configuredSecret)) {
         console.warn("[BREVO WEBHOOK] Unauthorized webhook attempt rejected");
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }

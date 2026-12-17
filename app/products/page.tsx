@@ -4,6 +4,7 @@ import { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
+import { IllustratedFeatureImage } from "@/components/ui/IllustratedFeatureImage";
 import { PRODUCTS_DATA } from "@/config/products-data";
 import { getAllProducts } from "@/server/services/cms/products";
 import { ProductOutboundCta } from "@/components/products/ProductOutboundCta";
@@ -46,17 +47,28 @@ export default async function ProductsCatalogPage() {
       {/* Header */}
       <section className="pt-20 pb-12 sm:pt-24 sm:pb-16 border-b border-border bg-gradient-to-b from-surface-muted/40 via-background to-background">
         <Container size="lg">
-          <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-mono font-medium">
-              <Layers className="h-3.5 w-3.5" />
-              <span>Proprietary Cloud Platforms</span>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-mono font-medium">
+                <Layers className="h-3.5 w-3.5" />
+                <span>Proprietary Cloud Platforms</span>
+              </div>
+              <h1 className="font-display text-3xl sm:text-5xl font-black tracking-tight text-foreground">
+                Independent Software Products
+              </h1>
+              <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
+                Purpose-built software platforms developed and maintained by MegaScript Digital. Each system operates on its own dedicated cloud infrastructure tailored to distinct industry workflows.
+              </p>
             </div>
-            <h1 className="font-display text-3xl sm:text-5xl font-black tracking-tight text-foreground">
-              Independent Software Products
-            </h1>
-            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
-              Purpose-built software platforms developed and maintained by MegaScript Digital. Each system operates on its own dedicated cloud infrastructure tailored to distinct industry workflows.
-            </p>
+            <div className="lg:col-span-5 flex justify-center lg:justify-end">
+              <IllustratedFeatureImage
+                assetId="ecommerce-storefront-laptop-3d"
+                priority
+                sizes="(max-width: 1024px) 75vw, 320px"
+                className="w-full max-w-[320px]"
+                parallax={{ mode: "hero", distance: 36 }}
+              />
+            </div>
           </div>
         </Container>
       </section>

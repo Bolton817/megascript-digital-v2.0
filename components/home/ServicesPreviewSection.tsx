@@ -7,6 +7,7 @@ import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { IllustratedFeatureImage } from "@/components/ui/IllustratedFeatureImage";
 import { useScrollAnimation } from "@/lib/motion/useScrollAnimation";
 import { motionPresets } from "@/lib/motion/presets";
 import { useAdaptiveRendering } from "@/lib/motion/useAdaptiveRendering";
@@ -193,9 +194,24 @@ export function ServicesPreviewSection() {
 
           {/* Complementary Services */}
           <div>
-            <div className="flex items-center gap-2 mb-6 font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              <span className="h-2 w-2 rounded-full bg-accent" />
-              <span>Complementary Creative &amp; Advisory Services</span>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center mb-6">
+              <div className="lg:col-span-8 space-y-1.5">
+                <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <span className="h-2 w-2 rounded-full bg-accent" />
+                  <span>Complementary Creative &amp; Advisory Services</span>
+                </div>
+                <p className="text-xs sm:text-sm text-muted-foreground">
+                  Creative design, video editing, Google Maps local search, and strategic business advisory to strengthen your digital reach.
+                </p>
+              </div>
+              <div className="lg:col-span-4 flex justify-center lg:justify-end">
+                <IllustratedFeatureImage
+                  assetId="brand-marketing-megaphone-channels"
+                  sizes="240px"
+                  className="w-full max-w-[240px]"
+                  parallax={{ mode: "section", distance: 26 }}
+                />
+              </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {complementaryServices.map((comp) => (

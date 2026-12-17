@@ -1,5 +1,6 @@
 import React from "react";
 import { Container } from "@/components/ui/Container";
+import { IllustratedFeatureImage } from "@/components/ui/IllustratedFeatureImage";
 
 const CONTACT_FAQS = [
   {
@@ -38,17 +39,27 @@ export function ContactFaq() {
   return (
     <section className="py-16 md:py-20 border-t border-surface-border bg-surface-subtle">
       <Container>
-        <div className="max-w-3xl mb-12">
-          <span className="text-xs font-semibold uppercase tracking-wider text-primary">
-            Frequently Asked Questions
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground font-display mt-2">
-            Everything you need to know before reaching out
-          </h2>
-          <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-            Straight answers to common questions about our engagement model,
-            timelines, and technical approach.
-          </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-12">
+          <div className="lg:col-span-8">
+            <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+              Frequently Asked Questions
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground font-display mt-2">
+              Everything you need to know before reaching out
+            </h2>
+            <p className="text-sm text-muted-foreground mt-2 leading-relaxed max-w-2xl">
+              Straight answers to common questions about our engagement model,
+              timelines, and technical approach.
+            </p>
+          </div>
+          <div className="lg:col-span-4 flex justify-center lg:justify-end">
+            <IllustratedFeatureImage
+              assetId="faq-3d-blue-question-mark-thinker"
+              sizes="200px"
+              className="w-full max-w-[200px]"
+              parallax={{ mode: "section", distance: 22 }}
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">

@@ -10,6 +10,10 @@
  */
 
 import { TonyIntentState } from "./intent";
+import {
+  DEFAULT_PUBLIC_BUSINESS_SETTINGS,
+  PublicBusinessSettings,
+} from "@/server/services/site-settings";
 
 export interface MockResponseOptions {
   language?: string;
@@ -19,6 +23,7 @@ export interface MockResponseOptions {
   promptVersion?: string;
   leadReferenceCode?: string;
   isDeclineOrSkip?: boolean;
+  siteSettings?: PublicBusinessSettings;
 }
 
 export interface MockResponseResult {
@@ -54,7 +59,23 @@ export function generateGroundedTonyReply(
     promptVersion = "1.0.0",
     leadReferenceCode,
     isDeclineOrSkip = false,
+    siteSettings = DEFAULT_PUBLIC_BUSINESS_SETTINGS,
   } = options;
+
+  const publicEmail = siteSettings.publicEmail || "info@megascriptdigital.co.ke";
+  const directChannelsEn: string[] = [
+    `email ${publicEmail}`,
+    "submit an inquiry at our Contact page (/contact)",
+  ];
+  if (siteSettings.phone) directChannelsEn.unshift(`call ${siteSettings.phone}`);
+  if (siteSettings.whatsapp) directChannelsEn.unshift(`message us on WhatsApp at ${siteSettings.whatsapp}`);
+
+  const directChannelsSw: string[] = [
+    `kutuma barua pepe kwa ${publicEmail}`,
+    "kujaza fomu kwenye ukurasa wetu wa mawasiliano (/contact)",
+  ];
+  if (siteSettings.phone) directChannelsSw.unshift(`kupiga simu kwa ${siteSettings.phone}`);
+  if (siteSettings.whatsapp) directChannelsSw.unshift(`kututumia ujumbe kupitia WhatsApp kwa ${siteSettings.whatsapp}`);
 
   const isSwahili =
     language.toLowerCase() === "sw" ||
@@ -86,9 +107,11 @@ export function generateGroundedTonyReply(
   else if (intent === "HANDOFF_REQUESTED" || /human|person|agent|talk to someone|live chat|mwanadamu|ongea na mtu/i.test(query)) {
     isHandoffRequested = true;
     if (isSwahili) {
-      reply = "Ninaweza kukuunganisha moja kwa moja na mtaalamu kutoka timu yetu. Unaweza kupiga simu au kututumia ujumbe kupitia WhatsApp kwa +254 712 345 678, au kutuma barua pepe kwa contact@megascriptdigital.co.ke. Ofisi yetu iko Bihi Towers, Ghorofa ya 5, Suite 04, Moi Avenue, Nairobi.";
+      const locationSuffix = siteSettings.location ? ` Ofisi yetu iko ${siteSettings.location}.` : "";
+      reply = `Ninaweza kukuunganisha moja kwa moja na mtaalamu kutoka timu yetu. Unaweza ${directChannelsSw.join(", ")}.${locationSuffix}`;
     } else {
-      reply = "I can connect you directly with a technical specialist from our team. You can call or WhatsApp us at +254 712 345 678, email contact@megascriptdigital.co.ke, or submit an inquiry at our Contact page (/contact). Our headquarters is located at Bihi Towers, 5th Floor, Suite 04, Moi Avenue, Nairobi.";
+      const locationSuffix = siteSettings.location ? ` Our office is located at ${siteSettings.location}.` : "";
+      reply = `I can connect you directly with a technical specialist from our team. You can ${directChannelsEn.join(", ")}.${locationSuffix}`;
     }
   }
 
@@ -132,9 +155,21 @@ export function generateGroundedTonyReply(
   // 8. Office Location & Hours
   else if (/location|where are you|office|address|directions|visit|bihi|wapi|ofisi/i.test(query)) {
     if (isSwahili) {
-      reply = "Ofisi yetu iko katika Jumba la Bihi Towers, Ghorofa ya 5, Suite 04, Barabara ya Moi Avenue, Nairobi, Kenya. Tunafungua kuanzia Jumatatu hadi Ijumaa, saa 2:00 asubuhi hadi saa 11:00 jioni (EAT).";
+      const locSw = siteSettings.location
+        ? `Ofisi yetu iko ${siteSettings.location}.`
+        : "MegaScript Digital iko Nairobi, Kenya, ikihudumia biashara Afrika Mashariki na kote ulimwenguni.";
+      const hrsSw = siteSettings.hours
+        ? `Saa za kazi: ${siteSettings.hours}.`
+        : "Tunafungua kuanzia Jumatatu hadi Ijumaa, saa 2:00 asubuhi hadi saa 11:00 jioni (EAT).";
+      reply = `${locSw} ${hrsSw} Unaweza kuwasiliana nasi kupitia ${publicEmail} au /contact.`;
     } else {
-      reply = "Our physical office is located at Bihi Towers, 5th Floor, Suite 04, Moi Avenue, Nairobi, Kenya. We are open Monday through Friday from 8:00 AM to 5:00 PM EAT. You are welcome to schedule an in-person discovery meeting.";
+      const locEn = siteSettings.location
+        ? `Our office is located at ${siteSettings.location}.`
+        : "MegaScript Digital is based in Nairobi, Kenya, serving businesses across East Africa and worldwide.";
+      const hrsEn = siteSettings.hours
+        ? `Operating hours: ${siteSettings.hours}.`
+        : "We are open Monday through Friday from 8:00 AM to 5:00 PM EAT.";
+      reply = `${locEn} ${hrsEn} You can reach us via ${publicEmail} or schedule a consultation at /contact.`;
     }
   }
 

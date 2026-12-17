@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
-import dynamic from "next/dynamic";
+import React from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import {
@@ -9,33 +8,16 @@ import {
   Zap,
   Clock,
   Lock,
-  Terminal,
-  Layers,
-  Box,
   ChevronDown,
 } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { ThreeCanvasWrapper } from "@/components/three/ThreeCanvasWrapper";
-import { ArchitecturalSvgBlueprint } from "@/components/visuals/ArchitecturalSvgBlueprint";
+import { IllustratedFeatureImage } from "@/components/ui/IllustratedFeatureImage";
 import { useScrollAnimation } from "@/lib/motion/useScrollAnimation";
 import { motionPresets } from "@/lib/motion/presets";
-import { useAdaptiveRendering } from "@/lib/motion/useAdaptiveRendering";
-import type { HeroArchitecturalSceneProps } from "@/components/three/HeroArchitecturalScene";
-
-const HeroArchitecturalScene = dynamic<HeroArchitecturalSceneProps>(
-  () =>
-    import("@/components/three/HeroArchitecturalScene").then(
-      (mod) => mod.HeroArchitecturalScene
-    ),
-  { ssr: false }
-);
 
 export function HeroSection() {
-  const [activeView, setActiveView] = useState<"3d" | "blueprint">("3d");
-  const { isFull, isStatic } = useAdaptiveRendering();
-
   const leftColRef = useScrollAnimation((ctx: gsap.Context) => {
     const headline = ctx.selector?.("h1");
     const chips = ctx.selector?.(".trust-chip");
@@ -51,10 +33,6 @@ export function HeroSection() {
       motionPresets.stagger(chips, { delay: 0.35, y: 14 });
     }
   });
-
-  const blueprintFallback = (
-    <ArchitecturalSvgBlueprint mode={isStatic ? "static" : "animated"} />
-  );
 
   return (
     <section className="relative overflow-hidden pt-20 pb-16 sm:pt-24 sm:pb-24 border-b border-surface-border bg-gradient-to-b from-surface-subtle/40 via-background to-background">
@@ -120,77 +98,19 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Right Column: Architectural Visual Card (3D / High-Contrast Blueprint) */}
-          <div className="lg:col-span-5 relative">
-            <div className="relative rounded-3xl border border-surface-border bg-surface/90 p-6 sm:p-7 shadow-layered backdrop-blur-md transition-all hover:border-primary/40 min-h-[440px] flex flex-col justify-between">
-              {/* Corner Engineering Crosshairs */}
-              <div className="absolute -top-1.5 -left-1.5 h-3 w-3 text-primary/40 font-mono text-xs select-none pointer-events-none">+</div>
-              <div className="absolute -top-1.5 -right-1.5 h-3 w-3 text-primary/40 font-mono text-xs select-none pointer-events-none">+</div>
-              <div className="absolute -bottom-1.5 -left-1.5 h-3 w-3 text-primary/40 font-mono text-xs select-none pointer-events-none">+</div>
-              <div className="absolute -bottom-1.5 -right-1.5 h-3 w-3 text-primary/40 font-mono text-xs select-none pointer-events-none">+</div>
-
-              <div className="flex items-center justify-between pb-3.5 border-b border-surface-border/70 text-xs">
-                <div className="flex items-center gap-2 font-mono font-bold text-foreground">
-                  <Terminal className="h-4 w-4 text-primary" />
-                  <span>ARCHITECTURE_OVERVIEW</span>
-                </div>
-
-                {/* View Switcher Pills */}
-                <div className="flex items-center gap-1 bg-surface-muted/80 p-0.5 rounded-lg border border-surface-border">
-                  <button
-                    type="button"
-                    onClick={() => setActiveView("3d")}
-                    className={`flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono font-semibold transition-all ${
-                      activeView === "3d" && isFull
-                        ? "bg-surface text-primary shadow-xs"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                    title="Interactive 3D Architectural Model"
-                  >
-                    <Box className="h-3 w-3" />
-                    <span>3D</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveView("blueprint")}
-                    className={`flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono font-semibold transition-all ${
-                      activeView === "blueprint" || !isFull
-                        ? "bg-surface text-primary shadow-xs"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                    title="High-Contrast Vector Blueprint Diagram"
-                  >
-                    <Layers className="h-3 w-3" />
-                    <span>Nodes</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Visual Body */}
-              <div className="flex-1 flex items-center justify-center py-2">
-                {activeView === "3d" && isFull ? (
-                  <ThreeCanvasWrapper
-                    fallback={blueprintFallback}
-                    className="w-full h-full min-h-[310px] flex items-center justify-center"
-                  >
-                    {({ isVisible }: { isVisible: boolean }) => (
-                      <HeroArchitecturalScene isVisible={isVisible} />
-                    )}
-                  </ThreeCanvasWrapper>
-                ) : (
-                  blueprintFallback
-                )}
-              </div>
-
-              {/* Card Footer Status */}
-              <div className="pt-3 border-t border-surface-border/70 flex items-center justify-between text-[11px] text-muted-foreground font-mono">
-                <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                  SYSTEM_STATUS: HEALTHY
-                </span>
-                <span>CODEBASE: 100% OWNED</span>
-              </div>
-            </div>
+          {/* Right Column: Curated Transparent Feature Visual */}
+          <div className="lg:col-span-5 relative flex items-center justify-center">
+            <div
+              className="absolute inset-4 rounded-full bg-primary/10 dark:bg-primary/20 blur-3xl pointer-events-none"
+              aria-hidden="true"
+            />
+            <IllustratedFeatureImage
+              assetId="website-development-robot-hand-glass"
+              priority
+              sizes="(max-width: 1024px) 90vw, 440px"
+              className="relative z-10 w-full max-w-[440px] mx-auto"
+              parallax={{ mode: "hero", distance: 40 }}
+            />
           </div>
         </div>
 

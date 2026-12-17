@@ -21,6 +21,7 @@ import {
   stripEmojis,
 } from "../mock-provider";
 import { TonyIntentState } from "../intent";
+import { PublicBusinessSettings } from "@/server/services/site-settings";
 
 // Singleton Adapter Registry
 const adapterRegistry: Record<AIProvider, ITonyAIProvider> = {
@@ -150,6 +151,7 @@ export interface RouterDispatchOptions {
   promptVersion?: string;
   leadReferenceCode?: string;
   isDeclineOrSkip?: boolean;
+  siteSettings?: PublicBusinessSettings;
 }
 
 export interface RouterDispatchResult {
@@ -182,6 +184,7 @@ export async function generateProviderTonyReply(
     promptVersion = "1.0.0",
     leadReferenceCode,
     isDeclineOrSkip = false,
+    siteSettings,
   } = options;
 
   // 1. Fetch active provider configuration
@@ -199,6 +202,7 @@ export async function generateProviderTonyReply(
       promptVersion,
       leadReferenceCode,
       isDeclineOrSkip,
+      siteSettings,
     });
     return {
       content: mockReply.content,
@@ -227,6 +231,7 @@ export async function generateProviderTonyReply(
       promptVersion,
       leadReferenceCode,
       isDeclineOrSkip,
+      siteSettings,
     });
     return {
       content: mockReply.content,
@@ -325,6 +330,7 @@ export async function generateProviderTonyReply(
       promptVersion,
       leadReferenceCode,
       isDeclineOrSkip,
+      siteSettings,
     });
 
     return {

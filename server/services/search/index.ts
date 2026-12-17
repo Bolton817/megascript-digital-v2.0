@@ -47,7 +47,7 @@ const STATIC_CORE_PAGES: Array<{
     title: "About MegaScript Digital - Engineering Rigour & Purpose",
     excerpt: "Learn about our mission, Kenyan market craftsmanship, agile engineering standards, and leadership team in Nairobi.",
     route: "/about",
-    keywords: ["about", "mission", "team", "vision", "leadership", "bihi towers", "nairobi", "agile"],
+    keywords: ["about", "mission", "team", "vision", "leadership", "nairobi", "kenya", "agile"],
   },
   {
     id: "page-services",
@@ -73,9 +73,9 @@ const STATIC_CORE_PAGES: Array<{
   {
     id: "page-contact",
     title: "Contact Us & Project Discovery Enquiry",
-    excerpt: "Get in touch with our engineering team at Bihi Towers, Nairobi. Request formal project quotations, architectural discovery, or consultations.",
+    excerpt: "Get in touch with our engineering team in Nairobi, Kenya. Request formal project quotations, architectural discovery, or consultations.",
     route: "/contact",
-    keywords: ["contact", "enquiry", "quote", "pricing", "consultation", "email", "phone", "whatsapp", "bihi towers"],
+    keywords: ["contact", "enquiry", "quote", "pricing", "consultation", "email", "phone", "whatsapp", "nairobi"],
   },
   {
     id: "page-blog",

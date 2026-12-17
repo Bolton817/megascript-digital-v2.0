@@ -2,12 +2,7 @@
 
 Welcome to the **MegaScript Digital** web platform. This application combines the public marketing website, product introductions, client portfolio, Tony AI assistant, and a private `/master` operations console for team administration.
 
-Authoritative documentation:
-* [Technical Design Document (TDD)](file:///docs/TDD.md)
-* [System Architecture Specification](file:///docs/architecture.md)
-* [Decision Register](file:///docs/decisions.md)
-* [Open Items & Configurable Inputs](file:///docs/open-items.md)
-* [Secrets Policy](file:///docs/operations/secrets.md)
+See [SYSTEM_AUDIT.md](./SYSTEM_AUDIT.md) for the current system architecture, integration status, and verification audit.
 
 ---
 

@@ -283,7 +283,7 @@ export function OverviewClient({
             <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Campaign Delivery
             </span>
-            <div className="h-9 w-9 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+            <div className="h-9 w-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
               <Send className="h-5 w-5" />
             </div>
           </div>
@@ -291,7 +291,7 @@ export function OverviewClient({
             <span className="text-3xl font-extrabold text-foreground tracking-tight">
               {data.campaigns.overallDeliveryRatePct}%
             </span>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400">
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
               {data.campaigns.totalSent} Sent
             </span>
           </div>
@@ -413,7 +413,7 @@ export function OverviewClient({
         <div className="rounded-2xl border border-surface-border bg-surface p-6 shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-border">
             <div className="flex items-center gap-2">
-              <Send className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+              <Send className="h-4 w-4 text-amber-600 dark:text-amber-400" />
               <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
                 Recent Broadcast Outcomes
               </h3>

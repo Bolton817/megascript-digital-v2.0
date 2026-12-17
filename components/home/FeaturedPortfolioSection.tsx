@@ -10,10 +10,47 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useScrollAnimation } from "@/lib/motion/useScrollAnimation";
 import { useMotionPreference } from "@/lib/motion/useMotionPreference";
+import { PORTFOLIO_PROJECTS_DATA } from "@/config/portfolio-data";
 
-export function FeaturedPortfolioSection() {
+export interface FeaturedPortfolioItem {
+  slug: string;
+  businessName: string;
+  industry: string;
+  monogram: string;
+  businessDescription: string;
+  deliveredWork: string;
+  externalUrl: string | null;
+}
+
+const DEFAULT_FEATURED_PROJECTS: FeaturedPortfolioItem[] = [
+  "lucky-house-safaris",
+  "luminary-mtaji-partners",
+  "skrach-art",
+  "abwa-world",
+].map((slug) => {
+  const p = PORTFOLIO_PROJECTS_DATA[slug];
+  return {
+    slug: p.slug,
+    businessName: p.businessName,
+    industry: p.industry,
+    monogram: p.monogram,
+    businessDescription: p.businessDescription,
+    deliveredWork: p.deliveredWork,
+    externalUrl: p.externalUrl,
+  };
+});
+
+interface FeaturedPortfolioSectionProps {
+  projects?: FeaturedPortfolioItem[];
+}
+
+export function FeaturedPortfolioSection({
+  projects = DEFAULT_FEATURED_PROJECTS,
+}: FeaturedPortfolioSectionProps) {
   const shouldAnimate = useMotionPreference();
   const [scrollProgress, setScrollProgress] = useState(0);
+
+  const displayProjects = projects.length > 0 ? projects : DEFAULT_FEATURED_PROJECTS;
 
   const sectionRef = useScrollAnimation((ctx) => {
     if (!shouldAnimate) return;
@@ -33,7 +70,7 @@ export function FeaturedPortfolioSection() {
             trigger: section,
             pin: true,
             start: "top 15%",
-            end: () => "+=" + (window.innerHeight * 1.5),
+            end: () => "+=" + window.innerHeight * 1.5,
             scrub: 1,
             anticipatePin: 1,
             invalidateOnRefresh: true,
@@ -49,45 +86,6 @@ export function FeaturedPortfolioSection() {
     });
   });
 
-  const projects = [
-    {
-      title: "Lucky House Safaris",
-      sector: "Tours & Safaris",
-      location: "Nairobi, Kenya",
-      deliverable: "Multi-page booking platform with live Safari packages, itinerary maps, and WhatsApp reservations.",
-      impact: "100% Client owned &bull; Sub-1.2s LCP",
-      href: "/portfolio/lucky-house-safaris",
-      tag: "LHS",
-    },
-    {
-      title: "Luminary Mtaji Partners",
-      sector: "Finance & Advisory",
-      location: "Nairobi, Kenya",
-      deliverable: "Institutional investment firm portal with interactive advisory calculators and corporate governance disclosures.",
-      impact: "KDPA 2019 compliant &bull; Strict confidentiality",
-      href: "/portfolio/luminary-mtaji-partners",
-      tag: "LMP",
-    },
-    {
-      title: "Skrach Art",
-      sector: "Art Organisation",
-      location: "East Africa",
-      deliverable: "Digital gallery and artist exhibition showcase with high-resolution image-masking and mobile-first catalogue.",
-      impact: "Zero layout shift &bull; Fast CDN caching",
-      href: "/portfolio/skrach-art",
-      tag: "SKA",
-    },
-    {
-      title: "Pwani Logistics Hub",
-      sector: "Freight & Transport",
-      location: "Mombasa, Kenya",
-      deliverable: "Consignment tracking web portal with SMS notifications, driver dispatch views, and container status logging.",
-      impact: "Role-based RBAC &bull; PostgreSQL data",
-      href: "/portfolio/pwani-logistics",
-      tag: "PLH",
-    },
-  ];
-
   return (
     <Section spacing="lg" variant="default" id="portfolio">
       <div ref={sectionRef}>
@@ -102,7 +100,7 @@ export function FeaturedPortfolioSection() {
                 Featured Client Engagements
               </h2>
               <p className="mt-3 text-base sm:text-lg text-muted-foreground leading-relaxed">
-                Explore selected systems delivered across East Africa. Tap or hover each card to inspect the business challenge and our delivered engineering scope.
+                Explore selected systems delivered across East Africa. Tap or hover each card to inspect the business profile and delivered scope.
               </p>
             </div>
 
@@ -132,54 +130,63 @@ export function FeaturedPortfolioSection() {
         <div className="portfolio-horizontal-container overflow-hidden py-4">
           <Container size="lg">
             <div className="portfolio-horizontal-track flex flex-col lg:flex-row gap-6 sm:gap-8 lg:w-[170%] transition-transform">
-              {projects.map((proj) => (
+              {displayProjects.map((proj) => (
                 <div
-                  key={proj.title}
+                  key={proj.slug}
                   className="portfolio-card w-full lg:w-[420px] shrink-0 p-8 sm:p-9 rounded-3xl bg-surface border border-surface-border shadow-xs hover:border-primary/40 hover:shadow-card transition-all duration-300 flex flex-col justify-between space-y-6"
                 >
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <Badge variant="outline" className="text-xs font-medium">
-                        {proj.sector}
+                        {proj.industry}
                       </Badge>
-                      <span className="text-[11px] text-muted-foreground font-mono">
-                        Hover / tap to inspect
-                      </span>
+                      {proj.externalUrl ? (
+                        <a
+                          href={proj.externalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[11px] font-mono text-muted-foreground hover:text-primary transition-colors"
+                        >
+                          <span>Live Site</span>
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <span className="text-[11px] text-muted-foreground font-mono">
+                          Verified Client
+                        </span>
+                      )}
                     </div>
 
                     <div className="h-28 rounded-2xl bg-primary-subtle/50 border border-primary/15 flex items-center justify-center p-4">
                       <span className="text-3xl font-black font-display text-primary tracking-wider">
-                        {proj.tag}
+                        {proj.monogram}
                       </span>
                     </div>
 
                     <div>
                       <h3 className="text-2xl font-bold text-foreground font-display">
-                        {proj.title}
+                        {proj.businessName}
                       </h3>
-                      <p className="text-xs text-muted-foreground mt-0.5 font-mono">
-                        {proj.location}
-                      </p>
                     </div>
 
                     <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                      {proj.deliverable}
+                      {proj.businessDescription}
                     </p>
 
-                    <div className="p-3 rounded-xl bg-surface-subtle border border-surface-border text-[11px] font-mono text-foreground/80 flex items-center gap-2">
-                      <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0" />
-                      <span dangerouslySetInnerHTML={{ __html: proj.impact }} />
+                    <div className="p-3 rounded-xl bg-surface-subtle border border-surface-border text-[11px] text-foreground/80 flex items-start gap-2">
+                      <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+                      <span className="leading-relaxed">{proj.deliveredWork}</span>
                     </div>
                   </div>
 
                   <div className="pt-4 border-t border-surface-border flex items-center justify-between text-xs">
                     <span className="text-muted-foreground font-mono">Verified Client System</span>
                     <Link
-                      href={proj.href}
+                      href={`/portfolio/${proj.slug}`}
                       className="inline-flex items-center text-primary font-semibold hover:text-primary-hover gap-1"
                     >
                       <span>Scope details</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                   </div>
                 </div>

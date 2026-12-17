@@ -1,6 +1,7 @@
 import React from "react";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
+import { IllustratedFeatureImage } from "@/components/ui/IllustratedFeatureImage";
 import {
   Search,
   FileCode2,
@@ -52,17 +53,27 @@ export function AboutApproach() {
   return (
     <Section spacing="lg" variant="subtle" id="approach">
       <Container size="lg">
-        <div className="max-w-3xl mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-mono font-medium mb-3">
-            <Compass className="h-3.5 w-3.5" />
-            <span>Operating Methodology</span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-12 sm:mb-16">
+          <div className="lg:col-span-8">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-mono font-medium mb-3">
+              <Compass className="h-3.5 w-3.5" />
+              <span>Operating Methodology</span>
+            </div>
+            <h2 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+              How We Build Systems
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed max-w-2xl">
+              Our disciplined five-step delivery model guarantees predictable scopes, transparent budgets, and zero launch surprises.
+            </p>
           </div>
-          <h2 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-            How We Build Systems
-          </h2>
-          <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">
-            Our disciplined five-step delivery model guarantees predictable scopes, transparent budgets, and zero launch surprises.
-          </p>
+          <div className="lg:col-span-4 flex justify-center lg:justify-end">
+            <IllustratedFeatureImage
+              assetId="stand-out-chess-pawn-blue"
+              sizes="240px"
+              className="w-full max-w-[240px]"
+              parallax={{ mode: "section", distance: 26 }}
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">

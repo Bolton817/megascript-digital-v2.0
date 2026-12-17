@@ -1,6 +1,7 @@
 import React from "react";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
+import { IllustratedFeatureImage } from "@/components/ui/IllustratedFeatureImage";
 import { Code2, Compass, ShieldCheck, Terminal, MapPin, Sparkles } from "lucide-react";
 
 export function AboutHero() {
@@ -41,6 +42,13 @@ export function AboutHero() {
           {/* Right Blueprint Studio Card */}
           <div className="lg:col-span-5">
             <div className="rounded-3xl border border-border bg-surface p-6 sm:p-8 shadow-card space-y-6">
+              <IllustratedFeatureImage
+                assetId="precision-bullseye-dart-orange-targets"
+                priority
+                sizes="(max-width: 1024px) 75vw, 240px"
+                className="w-full max-w-[240px] mx-auto"
+              />
+
               <div className="flex items-center justify-between pb-4 border-b border-border">
                 <div className="flex items-center gap-2">
                   <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />

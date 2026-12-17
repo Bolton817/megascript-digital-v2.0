@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { emailOTP } from "better-auth/plugins";
@@ -6,12 +7,23 @@ import { checkEmailAllowlisted } from "./allowlist";
 import { sendEmail, formatOtpEmail } from "@/server/services/email";
 import { logAuditEvent } from "@/server/services/audit";
 
+function resolveBetterAuthSecret(): string {
+  const configured = process.env.BETTER_AUTH_SECRET?.trim();
+  if (configured) {
+    return configured;
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("BETTER_AUTH_SECRET must be configured in production.");
+  }
+  return crypto.randomBytes(32).toString("hex");
+}
+
 export const auth = betterAuth({
   database: prismaAdapter(db, {
     provider: "postgresql",
   }),
   baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
-  secret: process.env.BETTER_AUTH_SECRET || "default-better-auth-secret-min-32-chars-long",
+  secret: resolveBetterAuthSecret(),
   user: {
     additionalFields: {
       normalizedEmail: {

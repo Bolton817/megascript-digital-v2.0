@@ -5,6 +5,7 @@ import { getOrSeedCanonicalPrompt, assembleTonySystemPrompt } from "./prompt";
 import { retrieveGroundedContext } from "./retrieval";
 import { classifyVisitorIntent, captureLeadFromChat } from "./intent";
 import { generateProviderTonyReply } from "./providers";
+import { getPublicBusinessSettings } from "@/server/services/site-settings";
 
 export interface ActiveConversationResult {
   id: string;
@@ -235,6 +236,7 @@ export async function postVisitorMessage(params: {
     }));
 
   // 7. Generate Provider Assistant Response (Sheets 090-093)
+  const siteSettings = await getPublicBusinessSettings();
   const replyResult = await generateProviderTonyReply({
     systemPrompt,
     history: historyTurns,
@@ -246,6 +248,7 @@ export async function postVisitorMessage(params: {
     promptVersion: currentPrompt.version,
     leadReferenceCode,
     isDeclineOrSkip: intentResult.isDeclineOrSkip,
+    siteSettings,
   });
 
   // 8. Update conversation status if handoff was triggered

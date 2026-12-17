@@ -11,6 +11,7 @@ import {
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
+import { IllustratedFeatureImage } from "@/components/ui/IllustratedFeatureImage";
 import { useScrollAnimation } from "@/lib/motion/useScrollAnimation";
 import { motionPresets } from "@/lib/motion/presets";
 
@@ -104,17 +105,28 @@ export function IndustriesSection() {
     <Section spacing="lg" variant="default" id="who-we-work-with">
       <div ref={sectionRef}>
         <Container size="lg">
-          {/* Section Header */}
-          <div className="section-header max-w-3xl mb-12 sm:mb-16">
-            <Badge variant="outline" className="mb-3 text-xs font-semibold uppercase tracking-wider text-primary border-primary/20 bg-primary/5">
-              Partner Profiles
-            </Badge>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground font-display">
-              Who We Work With
-            </h2>
-            <p className="mt-3 text-base sm:text-lg text-muted-foreground leading-relaxed">
-              We engineer digital platforms for ambitious founders, established East African institutions, and agencies seeking disciplined technical execution.
-            </p>
+          {/* Section Header (Text Left + Visual Right) */}
+          <div className="section-header grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-12 sm:mb-16">
+            <div className="lg:col-span-8">
+              <Badge variant="outline" className="mb-3 text-xs font-semibold uppercase tracking-wider text-primary border-primary/20 bg-primary/5">
+                Partner Profiles
+              </Badge>
+              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground font-display">
+                Who We Work With
+              </h2>
+              <p className="mt-3 text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
+                We engineer digital platforms for ambitious founders, established East African institutions, and agencies seeking disciplined technical execution.
+              </p>
+            </div>
+
+            <div className="lg:col-span-4 flex justify-center lg:justify-end">
+              <IllustratedFeatureImage
+                assetId="man-blue-sweater-open-palms-question"
+                sizes="(max-width: 1024px) 65vw, 260px"
+                className="w-full max-w-[260px]"
+                parallax={{ mode: "section", distance: 28 }}
+              />
+            </div>
           </div>
 
           {/* Cards Grid */}

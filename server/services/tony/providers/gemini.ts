@@ -22,12 +22,11 @@ const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
 
 export const SUPPORTED_GEMINI_MODELS = [
   "gemini-2.5-flash",
-  "gemini-1.5-pro",
   "gemini-2.0-flash",
-  "gemini-1.5-flash",
+  "gemini-1.5-pro",
 ];
 
-export const DEFAULT_GEMINI_MODEL = "gemini-1.5-flash";
+export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));

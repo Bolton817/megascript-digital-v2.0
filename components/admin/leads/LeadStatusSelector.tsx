@@ -23,9 +23,9 @@ const STATUS_CONFIG: Record<
   },
   QUALIFIED: {
     label: "Qualified",
-    bg: "bg-purple-50 dark:bg-purple-950/50",
-    text: "text-purple-700 dark:text-purple-300",
-    border: "border-purple-300 dark:border-purple-800",
+    bg: "bg-cyan-50 dark:bg-cyan-950/50",
+    text: "text-cyan-700 dark:text-cyan-300",
+    border: "border-cyan-300 dark:border-cyan-800",
   },
   PROPOSAL_SENT: {
     label: "Proposal Sent",

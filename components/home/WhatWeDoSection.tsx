@@ -12,7 +12,7 @@ import {
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { Badge } from "@/components/ui/Badge";
-import { CapabilityFlowConnector } from "@/components/visuals/CapabilityFlowConnector";
+import { IllustratedFeatureImage } from "@/components/ui/IllustratedFeatureImage";
 import { useScrollAnimation } from "@/lib/motion/useScrollAnimation";
 import { motionPresets } from "@/lib/motion/presets";
 import { useAdaptiveRendering } from "@/lib/motion/useAdaptiveRendering";
@@ -37,24 +37,32 @@ export function WhatWeDoSection() {
     <Section spacing="lg" variant="default" id="what-we-do">
       <div ref={sectionRef}>
         <Container size="lg">
-          {/* Section Header */}
-          <div className="section-header max-w-3xl mb-10 sm:mb-12">
-            <Badge
-              variant="outline"
-              className="mb-3 text-xs font-semibold uppercase tracking-wider text-primary border-primary/20 bg-primary/5"
-            >
-              Core Capabilities
-            </Badge>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground font-display">
-              What We Do
-            </h2>
-            <p className="mt-3 text-base sm:text-lg text-muted-foreground leading-relaxed">
-              We engineer high-speed business websites, custom web applications, and mobile solutions that solve operational bottlenecks and attract high-value clients.
-            </p>
-          </div>
+          {/* Section Header (Text Left + Visual Right) */}
+          <div className="section-header grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-10 sm:mb-12">
+            <div className="lg:col-span-7">
+              <Badge
+                variant="outline"
+                className="mb-3 text-xs font-semibold uppercase tracking-wider text-primary border-primary/20 bg-primary/5"
+              >
+                Core Capabilities
+              </Badge>
+              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground font-display">
+                What We Do
+              </h2>
+              <p className="mt-3 text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
+                We engineer high-speed business websites, custom web applications, and mobile solutions that solve operational bottlenecks and attract high-value clients.
+              </p>
+            </div>
 
-          {/* Interconnected SVG Flow Bus (Desktop Only) */}
-          <CapabilityFlowConnector />
+            <div className="lg:col-span-5 flex justify-center lg:justify-end">
+              <IllustratedFeatureImage
+                assetId="growth-slingshot-business-capabilities"
+                sizes="(max-width: 1024px) 75vw, 340px"
+                className="w-full max-w-[340px]"
+                parallax={{ mode: "section", distance: 32 }}
+              />
+            </div>
+          </div>
 
           {/* Varied 3-Capability Composition (Asymmetrical Layout) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch pt-2">
@@ -69,13 +77,20 @@ export function WhatWeDoSection() {
               }`}
             >
               <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-subtle text-primary border border-primary/25">
-                    <Globe className="h-6 w-6" aria-hidden="true" />
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-subtle text-primary border border-primary/25">
+                      <Globe className="h-6 w-6" aria-hidden="true" />
+                    </div>
+                    <Badge variant="primary" size="sm" className="font-mono text-xs">
+                      01_CORE
+                    </Badge>
                   </div>
-                  <Badge variant="primary" size="sm" className="font-mono text-xs">
-                    01_CORE
-                  </Badge>
+                  <IllustratedFeatureImage
+                    assetId="seo-ranking-climb-google-search-bar"
+                    sizes="96px"
+                    className="w-20 h-20 sm:w-24 sm:h-24 shrink-0"
+                  />
                 </div>
 
                 <div className="space-y-2">
@@ -159,13 +174,20 @@ export function WhatWeDoSection() {
                 }`}
               >
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-subtle text-primary border border-primary/20">
-                      <Code2 className="h-5 w-5" aria-hidden="true" />
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-subtle text-primary border border-primary/20">
+                        <Code2 className="h-5 w-5" aria-hidden="true" />
+                      </div>
+                      <Badge variant="outline" size="sm" className="font-mono text-xs">
+                        02_CORE
+                      </Badge>
                     </div>
-                    <Badge variant="outline" size="sm" className="font-mono text-xs">
-                      02_CORE
-                    </Badge>
+                    <IllustratedFeatureImage
+                      assetId="system-integration-blue-plug-spark"
+                      sizes="80px"
+                      className="w-16 h-16 sm:w-20 sm:h-20 shrink-0"
+                    />
                   </div>
 
                   <div>
@@ -212,13 +234,20 @@ export function WhatWeDoSection() {
                 }`}
               >
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-subtle text-primary border border-primary/20">
-                      <Smartphone className="h-5 w-5" aria-hidden="true" />
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-subtle text-primary border border-primary/20">
+                        <Smartphone className="h-5 w-5" aria-hidden="true" />
+                      </div>
+                      <Badge variant="outline" size="sm" className="font-mono text-xs">
+                        03_CORE
+                      </Badge>
                     </div>
-                    <Badge variant="outline" size="sm" className="font-mono text-xs">
-                      03_CORE
-                    </Badge>
+                    <IllustratedFeatureImage
+                      assetId="android-3d-mascot-icon"
+                      sizes="80px"
+                      className="w-16 h-16 sm:w-20 sm:h-20 shrink-0"
+                    />
                   </div>
 
                   <div>
