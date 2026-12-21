@@ -49,6 +49,10 @@ model User {
   contentRevisions   ContentRevision[]
   promptVersions     AIPromptVersion[]
   notifications      Notification[]    @relation("UserNotifications")
+  vaultProjectsCreated ClientVaultProject[] @relation("VaultProjectsCreated")
+  financeProjectsCreated FinanceProject[]   @relation("FinanceProjectsCreated")
+  financePaymentsRecorded FinancePayment[]  @relation("FinancePaymentsRecorded")
+  financeDocumentsCreated FinanceDocument[] @relation("FinanceDocumentsCreated")
 
   @@index([status])
   @@index([normalizedEmail])
@@ -886,5 +890,223 @@ model Notification {
   @@index([recipientId, isRead])
   @@index([targetRole, isRead])
   @@index([createdAt])
+}
+
+// -----------------------------------------------------------------------------
+// Client Project Credentials Vault (Standalone, AES-256-GCM encrypted secrets)
+// -----------------------------------------------------------------------------
+
+enum VaultProjectStatus {
+  ACTIVE
+  MAINTENANCE
+  HANDED_OVER
+  ARCHIVED
+}
+
+enum VaultEntryCategory {
+  DOMAIN
+  HOSTING
+  EMAIL
+  DATABASE
+  CMS_ADMIN
+  API_KEY
+  DNS
+  OTHER
+}
+
+model ClientVaultProject {
+  id            String             @id @default(cuid())
+  name          String
+  slug          String             @unique
+  clientName    String?
+  clientEmail   String?
+  primaryDomain String?
+  status        VaultProjectStatus @default(ACTIVE)
+  notes         String?            @db.Text
+  createdById   String?
+  createdBy     User?              @relation("VaultProjectsCreated", fields: [createdById], references: [id], onDelete: SetNull)
+  entries       ClientVaultEntry[]
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@index([status])
+  @@index([name])
+  @@index([updatedAt])
+}
+
+model ClientVaultEntry {
+  id             String             @id @default(cuid())
+  projectId      String
+  project        ClientVaultProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  key            String
+  category       VaultEntryCategory @default(OTHER)
+  isSecret       Boolean            @default(false)
+  plainValue     String?            @db.Text
+  encryptedValue String?            @db.Text
+  keyVersion     Int                @default(1)
+  hint           String?
+  expiresAt      DateTime?
+  displayOrder   Int                @default(0)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  @@index([projectId])
+  @@index([category])
+  @@index([expiresAt])
+}
+
+// -----------------------------------------------------------------------------
+// Finances & Records (Projects, Payments, Invoices, Receipts, Payment Notices)
+// -----------------------------------------------------------------------------
+
+enum FinanceProjectStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  DEPLOYED
+  ON_HOLD
+  CANCELLED
+}
+
+enum FinancePaymentMethod {
+  MPESA
+  BANK_TRANSFER
+  CASH
+  CARD
+  CHEQUE
+  OTHER
+}
+
+enum FinanceDocumentType {
+  INVOICE
+  RECEIPT
+  PAYMENT_NOTICE
+}
+
+enum FinanceDocumentStatus {
+  DRAFT
+  ISSUED
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+  VOID
+}
+
+model FinanceProfile {
+  id              String   @id @default("singleton")
+  businessName    String   @default("MegaScript Digital")
+  tagline         String?  @default("Web, Mobile & Digital Business Systems")
+  email           String   @default("info@megascriptdigital.co.ke")
+  phone           String?
+  website         String   @default("https://megascriptdigital.co.ke")
+  address         String?
+  taxPin          String?
+  registrationNo  String?
+  defaultCurrency String   @default("KES")
+  defaultTaxRate  Float    @default(0)
+  mpesaDetails    String?  @db.Text
+  bankDetails     String?  @db.Text
+  paymentTerms    String?  @db.Text
+  signatoryName   String?  @default("MegaScript Digital Billing")
+  signatoryTitle  String?  @default("Authorized Signatory")
+  updatedById     String?
+  updatedAt       DateTime @updatedAt
+}
+
+model FinanceProject {
+  id            String               @id @default(cuid())
+  referenceCode String               @unique
+  title         String
+  clientName    String
+  clientCompany String?
+  clientEmail   String?
+  clientPhone   String?
+  clientAddress String?
+  serviceName   String
+  status        FinanceProjectStatus @default(PENDING)
+  currency      String               @default("KES")
+  totalAmount   Float
+  startDate     DateTime?
+  dueDate       DateTime?
+  completedAt   DateTime?
+  deployedAt    DateTime?
+  notes         String?              @db.Text
+  createdById   String?
+  createdBy     User?                @relation("FinanceProjectsCreated", fields: [createdById], references: [id], onDelete: SetNull)
+  payments      FinancePayment[]
+  documents     FinanceDocument[]
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@index([status])
+  @@index([clientName])
+  @@index([updatedAt])
+}
+
+model FinancePayment {
+  id                 String               @id @default(cuid())
+  receiptNumber      String               @unique
+  projectId          String
+  project            FinanceProject       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  amountPaid         Float
+  currency           String               @default("KES")
+  paymentMethod      FinancePaymentMethod @default(MPESA)
+  paymentReference   String?
+  serviceDescription String
+  balanceBefore      Float
+  balanceAfter       Float
+  paidAt             DateTime             @default(now())
+  receivedBy         String?
+  notes              String?              @db.Text
+  recordedById       String?
+  recordedBy         User?                @relation("FinancePaymentsRecorded", fields: [recordedById], references: [id], onDelete: SetNull)
+  receiptDocument    FinanceDocument?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  @@index([projectId])
+  @@index([paidAt])
+  @@index([paymentMethod])
+}
+
+model FinanceDocument {
+  id               String                @id @default(cuid())
+  documentNumber   String                @unique
+  type             FinanceDocumentType
+  status           FinanceDocumentStatus @default(ISSUED)
+  projectId        String?
+  project          FinanceProject?       @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  paymentId        String?               @unique
+  payment          FinancePayment?       @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  clientName       String
+  clientCompany    String?
+  clientEmail      String?
+  clientPhone      String?
+  clientAddress    String?
+  title            String
+  currency         String                @default("KES")
+  lineItems        Json
+  subtotal         Float
+  taxRate          Float                 @default(0)
+  taxAmount        Float                 @default(0)
+  discountAmount   Float                 @default(0)
+  totalAmount      Float
+  amountPaid       Float                 @default(0)
+  balanceDue       Float                 @default(0)
+  paymentMethod    FinancePaymentMethod?
+  paymentReference String?
+  issueDate        DateTime              @default(now())
+  dueDate          DateTime?
+  noticeLevel      String?
+  notes            String?               @db.Text
+  createdById      String?
+  createdBy        User?                 @relation("FinanceDocumentsCreated", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+
+  @@index([type])
+  @@index([status])
+  @@index([projectId])
+  @@index([issueDate])
 }
 

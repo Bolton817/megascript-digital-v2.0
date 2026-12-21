@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requirePermission } from "@/features/auth/rbac";
+import { ForbiddenError, UnauthorizedError } from "@/features/auth/rbac";
+import {
+  getCorsHeadersForRequest,
+  requireApiPermission,
+} from "@/features/auth/api-guard";
 import { db } from "@/server/db";
 import {
   downloadEnquiryAttachment,
@@ -17,9 +21,10 @@ export async function GET(
   req: NextRequest,
   { params }: AttachmentRouteParams
 ) {
+  const corsHeaders = getCorsHeadersForRequest(req);
   try {
-    // 1. Enforce RBAC permission: leads.read
-    await requirePermission("leads.read", { isQualifyingActivity: true });
+    // 1. Enforce RBAC permission: leads.read (supports Cookie + Bearer token)
+    await requireApiPermission(req, "leads.read", { isQualifyingActivity: true });
 
     const { id: leadId, attachmentId } = await params;
 
@@ -34,7 +39,7 @@ export async function GET(
     if (!attachment) {
       return NextResponse.json(
         { error: "Attachment record not found" },
-        { status: 404 }
+        { status: 404, headers: corsHeaders }
       );
     }
 
@@ -42,7 +47,7 @@ export async function GET(
     if (attachment.storageProvider !== "supabase") {
       return NextResponse.json(
         { error: "Attachment is unavailable in cloud storage" },
-        { status: 404 }
+        { status: 404, headers: corsHeaders }
       );
     }
 
@@ -50,7 +55,7 @@ export async function GET(
       console.error("[Attachment Download] Supabase Storage credentials are missing.");
       return NextResponse.json(
         { error: "Attachment storage service is not configured" },
-        { status: 503 }
+        { status: 503, headers: corsHeaders }
       );
     }
 
@@ -58,7 +63,7 @@ export async function GET(
     if (!downloadResult.found) {
       return NextResponse.json(
         { error: "Attachment file payload not found in storage" },
-        { status: 404 }
+        { status: 404, headers: corsHeaders }
       );
     }
 
@@ -73,17 +78,39 @@ export async function GET(
         )}"`,
         "Cache-Control": "private, no-cache, no-store, must-revalidate",
         "X-Content-Type-Options": "nosniff",
+        ...corsHeaders,
       },
     });
-  } catch (error: any) {
-    if (error?.digest?.startsWith?.("NEXT_REDIRECT")) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  } catch (error: unknown) {
+    if (error instanceof UnauthorizedError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: 401, headers: corsHeaders }
+      );
+    }
+    if (error instanceof ForbiddenError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: 403, headers: corsHeaders }
+      );
+    }
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "digest" in error &&
+      typeof (error as { digest?: unknown }).digest === "string" &&
+      (error as { digest: string }).digest.startsWith("NEXT_REDIRECT")
+    ) {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401, headers: corsHeaders }
+      );
     }
     const message = error instanceof Error ? error.message : "Unknown error";
     console.error("[Attachment Download] Error:", message);
     return NextResponse.json(
       { error: "Could not retrieve attachment" },
-      { status: 500 }
+      { status: 500, headers: corsHeaders }
     );
   }
 }

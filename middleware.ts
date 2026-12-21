@@ -1,8 +1,39 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+function getEdgeCorsHeaders(request: NextRequest): Record<string, string> {
+  const origin = request.headers.get("origin")?.trim().replace(/\/+$/, "");
+  if (!origin) return {};
+
+  const allowed = (process.env.APP_CORS_ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((entry) => entry.trim().replace(/\/+$/, ""))
+    .filter((entry) => entry.length > 0 && entry !== "*");
+
+  if (!allowed.includes(origin)) return {};
+
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Vault-Reveal-Confirm",
+    "Access-Control-Expose-Headers": "set-auth-token, Content-Disposition",
+    Vary: "Origin",
+  };
+}
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Handle CORS preflight for /api/v1/master/* without cookie gating (supports Bearer tokens)
+  if (pathname.startsWith("/api/v1/master/")) {
+    if (request.method === "OPTIONS") {
+      return new NextResponse(null, {
+        status: 204,
+        headers: getEdgeCorsHeaders(request),
+      });
+    }
+    return NextResponse.next();
+  }
 
   // Handle /master and /master/*
   if (pathname === "/master" || pathname.startsWith("/master/")) {
@@ -35,5 +66,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/master", "/master/:path*"],
+  matcher: ["/master", "/master/:path*", "/api/v1/master/:path*"],
 };

@@ -44,6 +44,11 @@ async function main() {
     { key: "security.manage", description: "Manage security policies and session invalidation" },
     { key: "audit.read", description: "Inspect immutable administrative audit logs" },
     { key: "privacy.manage", description: "Handle privacy rights requests and data retention" },
+    { key: "vault.read", description: "View client project vault files and non-secret variables" },
+    { key: "vault.manage", description: "Create, edit, and delete client vault projects and variables" },
+    { key: "vault.reveal", description: "Decrypt and reveal encrypted credentials in the client vault" },
+    { key: "finances.read", description: "View client financial records, payment history, and generated PDFs" },
+    { key: "finances.manage", description: "Manage client financial projects, record payments, and generate official invoices, receipts, and notices" },
   ];
 
   await prisma.permission.createMany({
@@ -104,6 +109,8 @@ async function main() {
     "newsletter.read", "newsletter.manage", "newsletter.send",
     "analytics.read", "integrations.read", "settings.read", "settings.manage",
     "users.read", "audit.read",
+    "vault.read", "vault.manage", "vault.reveal",
+    "finances.read", "finances.manage",
   ];
   for (const k of adminPermKeys) {
     const pId = permMap.get(k);

@@ -22,6 +22,10 @@ const envSchema = z.object({
   GEMINI_API_KEY: z.string().optional(),
   DEEPSEEK_API_KEY: z.string().optional(),
   ENCRYPTION_MASTER_KEY: z.string().optional(),
+  VAULT_ENCRYPTION_KEY: z.string().optional(),
+  VAULT_ENCRYPTION_PREVIOUS_KEY: z.string().optional(),
+  VAULT_ENCRYPTION_KEY_VERSION: z.string().optional(),
+  APP_CORS_ALLOWED_ORIGINS: z.string().optional(),
 });
 
 export const env = envSchema.parse({
@@ -39,4 +43,8 @@ export const env = envSchema.parse({
   GEMINI_API_KEY: process.env.GEMINI_API_KEY,
   DEEPSEEK_API_KEY: process.env.DEEPSEEK_API_KEY,
   ENCRYPTION_MASTER_KEY: process.env.ENCRYPTION_MASTER_KEY,
+  VAULT_ENCRYPTION_KEY: process.env.VAULT_ENCRYPTION_KEY,
+  VAULT_ENCRYPTION_PREVIOUS_KEY: process.env.VAULT_ENCRYPTION_PREVIOUS_KEY,
+  VAULT_ENCRYPTION_KEY_VERSION: process.env.VAULT_ENCRYPTION_KEY_VERSION,
+  APP_CORS_ALLOWED_ORIGINS: process.env.APP_CORS_ALLOWED_ORIGINS,
 });

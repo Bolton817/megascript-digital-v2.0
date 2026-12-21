@@ -32,6 +32,18 @@ const config: Config = {
           foreground: "rgb(var(--accent-foreground) / <alpha-value>)",
           subtle: "rgb(var(--accent-subtle) / <alpha-value>)",
         },
+        success: {
+          DEFAULT: "rgb(var(--success) / <alpha-value>)",
+          subtle: "rgb(var(--success-subtle) / <alpha-value>)",
+        },
+        warning: {
+          DEFAULT: "rgb(var(--warning) / <alpha-value>)",
+          subtle: "rgb(var(--warning-subtle) / <alpha-value>)",
+        },
+        destructive: {
+          DEFAULT: "rgb(var(--destructive) / <alpha-value>)",
+          subtle: "rgb(var(--destructive-subtle) / <alpha-value>)",
+        },
         muted: {
           DEFAULT: "rgb(var(--muted) / <alpha-value>)",
           foreground: "rgb(var(--muted-foreground) / <alpha-value>)",

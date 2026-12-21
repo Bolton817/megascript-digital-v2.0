@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { getAllServices } from "@/server/services/cms/services";
+import { requirePermissionOrRedirect } from "@/features/auth/rbac";
 import { ServiceManagerClient } from "@/components/admin/ServiceManagerClient";
 import { Button } from "@/components/ui/Button";
 import { SessionInactivityGuard } from "@/components/admin/SessionInactivityGuard";
@@ -9,6 +10,9 @@ import { Briefcase, ArrowLeft } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 export default async function MasterServicesPage() {
+  await requirePermissionOrRedirect("content.read", "/master/overview", {
+    isQualifyingActivity: true,
+  });
   const services = await getAllServices();
 
   return (

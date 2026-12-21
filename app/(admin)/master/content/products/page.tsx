@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { getAllProducts } from "@/server/services/cms/products";
+import { requirePermissionOrRedirect } from "@/features/auth/rbac";
 import { ProductManagerClient } from "@/components/admin/ProductManagerClient";
 import { Button } from "@/components/ui/Button";
 import { SessionInactivityGuard } from "@/components/admin/SessionInactivityGuard";
@@ -9,6 +10,9 @@ import { Sparkles, ArrowLeft } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 export default async function MasterProductsPage() {
+  await requirePermissionOrRedirect("content.read", "/master/overview", {
+    isQualifyingActivity: true,
+  });
   const products = await getAllProducts();
 
   return (

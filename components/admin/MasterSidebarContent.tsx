@@ -23,6 +23,8 @@ import {
   Cpu,
   BarChart3,
   Plug,
+  KeyRound,
+  Receipt,
 } from "lucide-react";
 import { authClient } from "@/features/auth/client";
 
@@ -98,6 +100,21 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
+    groupName: "Client Operations",
+    items: [
+      {
+        label: "Client Vault",
+        href: "/master/vault",
+        icon: KeyRound,
+      },
+      {
+        label: "Finances & Records",
+        href: "/master/finances",
+        icon: Receipt,
+      },
+    ],
+  },
+  {
     groupName: "Tony AI Assistant",
     items: [
       {
@@ -157,9 +174,15 @@ const navGroups: NavGroup[] = [
 
 interface MasterSidebarContentProps {
   onNavigate?: () => void;
+  canAccessVault?: boolean;
+  canAccessFinances?: boolean;
 }
 
-export function MasterSidebarContent({ onNavigate }: MasterSidebarContentProps) {
+export function MasterSidebarContent({
+  onNavigate,
+  canAccessVault = false,
+  canAccessFinances = false,
+}: MasterSidebarContentProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -217,7 +240,18 @@ export function MasterSidebarContent({ onNavigate }: MasterSidebarContentProps) 
 
       {/* Navigation Groups List */}
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6 text-xs scrollbar-thin">
-        {navGroups.map((group) => (
+        {navGroups
+          .map((group) => {
+            if (group.groupName !== "Client Operations") return group;
+            const visibleItems = group.items.filter((item) => {
+              if (item.href === "/master/vault") return canAccessVault;
+              if (item.href === "/master/finances") return canAccessFinances;
+              return true;
+            });
+            return { ...group, items: visibleItems };
+          })
+          .filter((group) => group.items.length > 0)
+          .map((group) => (
           <div key={group.groupName} className="space-y-1">
             <h4 className="px-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">
               {group.groupName}

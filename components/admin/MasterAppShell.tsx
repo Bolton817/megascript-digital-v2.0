@@ -17,9 +17,15 @@ import { AdminAlertCenter } from "./AdminAlertCenter";
 
 interface MasterAppShellProps {
   children: React.ReactNode;
+  canAccessVault?: boolean;
+  canAccessFinances?: boolean;
 }
 
-export function MasterAppShell({ children }: MasterAppShellProps) {
+export function MasterAppShell({
+  children,
+  canAccessVault = false,
+  canAccessFinances = false,
+}: MasterAppShellProps) {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -41,6 +47,8 @@ export function MasterAppShell({ children }: MasterAppShellProps) {
     if (path.startsWith("/master/content/testimonials")) return "Client Testimonials";
     if (path.startsWith("/master/content")) return "Content Hub";
     if (path.startsWith("/master/leads")) return "CRM Leads & Inquiries";
+    if (path.startsWith("/master/vault")) return "Client Credentials Vault";
+    if (path.startsWith("/master/finances")) return "Finances & Records";
     if (path.startsWith("/master/conversations")) return "Tony AI Conversations";
     if (path.startsWith("/master/tony/providers")) return "AI Providers & Models";
     if (path.startsWith("/master/tony/prompts")) return "Tony Prompts & Safety";
@@ -58,7 +66,10 @@ export function MasterAppShell({ children }: MasterAppShellProps) {
 
       {/* 1. Desktop Persistent Left Sidebar */}
       <aside className="hidden md:flex flex-col w-64 fixed inset-y-0 left-0 z-30 border-r border-border bg-surface">
-        <MasterSidebarContent />
+        <MasterSidebarContent
+          canAccessVault={canAccessVault}
+          canAccessFinances={canAccessFinances}
+        />
       </aside>
 
       {/* 2. Mobile Drawer (Slide-Over) */}
@@ -90,7 +101,11 @@ export function MasterAppShell({ children }: MasterAppShellProps) {
 
             {/* Sidebar content inside drawer */}
             <div className="flex-1 overflow-y-auto">
-              <MasterSidebarContent onNavigate={() => setIsMobileMenuOpen(false)} />
+              <MasterSidebarContent
+                canAccessVault={canAccessVault}
+                canAccessFinances={canAccessFinances}
+                onNavigate={() => setIsMobileMenuOpen(false)}
+              />
             </div>
           </div>
         </div>

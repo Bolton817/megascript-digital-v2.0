@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
-import { db } from "@/server/db";
+import { getContentHubSummary } from "@/server/services/cms/summary";
+import { requirePermissionOrRedirect } from "@/features/auth/rbac";
 import {
   FileText,
   Briefcase,
@@ -19,8 +20,12 @@ import { SessionInactivityGuard } from "@/components/admin/SessionInactivityGuar
 export const dynamic = "force-dynamic";
 
 export default async function MasterContentHubPage() {
+  await requirePermissionOrRedirect("content.read", "/master/overview", {
+    isQualifyingActivity: true,
+  });
+
   // Aggregate CMS metrics
-  const [
+  const {
     servicesCount,
     servicesPublishedCount,
     productsCount,
@@ -31,29 +36,7 @@ export default async function MasterContentHubPage() {
     testimonialsApprovedCount,
     pagesCount,
     recentRevisions,
-  ] = await Promise.all([
-    db.service.count(),
-    db.service.count({ where: { status: "PUBLISHED" } }),
-    db.product.count(),
-    db.product.count({ where: { status: "PUBLISHED" } }),
-    db.portfolioProject.count(),
-    db.portfolioProject.count({ where: { isFeatured: true, status: "PUBLISHED" } }),
-    db.testimonial.count(),
-    db.testimonial.count({ where: { isApproved: true, status: "PUBLISHED" } }),
-    db.page.count(),
-    db.contentRevision.findMany({
-      take: 6,
-      orderBy: { createdAt: "desc" },
-      include: {
-        user: {
-          select: {
-            displayName: true,
-            email: true,
-          },
-        },
-      },
-    }),
-  ]);
+  } = await getContentHubSummary();
 
   return (
     <div className="min-h-screen bg-background text-foreground p-6 sm:p-12">

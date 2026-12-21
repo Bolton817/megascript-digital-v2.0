@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { getAllTestimonials } from "@/server/services/cms/testimonials";
+import { requirePermissionOrRedirect } from "@/features/auth/rbac";
 import { TestimonialManagerClient } from "@/components/admin/TestimonialManagerClient";
 import { Button } from "@/components/ui/Button";
 import { SessionInactivityGuard } from "@/components/admin/SessionInactivityGuard";
@@ -9,6 +10,9 @@ import { MessageSquare, ArrowLeft } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 export default async function MasterTestimonialsPage() {
+  await requirePermissionOrRedirect("content.read", "/master/overview", {
+    isQualifyingActivity: true,
+  });
   const testimonials = await getAllTestimonials();
 
   return (

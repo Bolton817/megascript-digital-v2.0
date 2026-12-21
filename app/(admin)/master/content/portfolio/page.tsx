@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { getAllPortfolioProjects } from "@/server/services/cms/portfolio";
+import { requirePermissionOrRedirect } from "@/features/auth/rbac";
 import { PortfolioManagerClient } from "@/components/admin/PortfolioManagerClient";
 import { Button } from "@/components/ui/Button";
 import { SessionInactivityGuard } from "@/components/admin/SessionInactivityGuard";
@@ -9,6 +10,9 @@ import { Layers, ArrowLeft } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 export default async function MasterPortfolioPage() {
+  await requirePermissionOrRedirect("content.read", "/master/overview", {
+    isQualifyingActivity: true,
+  });
   const projects = await getAllPortfolioProjects();
 
   return (

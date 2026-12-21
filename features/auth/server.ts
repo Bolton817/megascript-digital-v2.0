@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { emailOTP } from "better-auth/plugins";
+import { emailOTP, bearer } from "better-auth/plugins";
 import { db } from "@/server/db";
 import { checkEmailAllowlisted } from "./allowlist";
 import { sendEmail, formatOtpEmail } from "@/server/services/email";
@@ -18,12 +18,18 @@ function resolveBetterAuthSecret(): string {
   return crypto.randomBytes(32).toString("hex");
 }
 
+const AUTH_SECRET = resolveBetterAuthSecret();
+
+export function getBetterAuthSecret(): string {
+  return AUTH_SECRET;
+}
+
 export const auth = betterAuth({
   database: prismaAdapter(db, {
     provider: "postgresql",
   }),
   baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
-  secret: resolveBetterAuthSecret(),
+  secret: AUTH_SECRET,
   user: {
     additionalFields: {
       normalizedEmail: {
@@ -84,5 +90,6 @@ export const auth = betterAuth({
         });
       },
     }),
+    bearer(),
   ],
 });

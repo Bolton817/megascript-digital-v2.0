@@ -1,27 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { validateSessionWithInactivity } from "@/features/auth/session";
+import { getSessionFromRequest } from "@/features/auth/session";
+import { getCorsHeadersForRequest } from "@/features/auth/api-guard";
 
 export async function POST(req: NextRequest) {
-  // Better Auth cookie names
-  const token =
-    req.cookies.get("__Secure-better-auth.session_token")?.value ||
-    req.cookies.get("better-auth.session_token")?.value;
+  const corsHeaders = getCorsHeadersForRequest(req);
 
-  if (!token) {
-    return NextResponse.json({ valid: false, error: "UNAUTHORIZED" }, { status: 401 });
-  }
-
-  const ipAddress = req.headers.get("x-forwarded-for") || req.ip;
-
-  const result = await validateSessionWithInactivity(token, {
+  const result = await getSessionFromRequest(req, {
     isQualifyingActivity: true,
-    ipAddress,
   });
 
   if (!result.valid) {
     const response = NextResponse.json(
       { valid: false, error: result.reason || "SESSION_EXPIRED" },
-      { status: 401 }
+      { status: 401, headers: { "Cache-Control": "no-store", ...corsHeaders } }
     );
     // Clear cookies if expired
     response.cookies.delete("__Secure-better-auth.session_token");
@@ -29,11 +20,14 @@ export async function POST(req: NextRequest) {
     return response;
   }
 
-  return NextResponse.json({
-    valid: true,
-    session: {
-      lastActivityAt: result.session?.lastActivityAt,
-      expiresAt: result.session?.expiresAt,
+  return NextResponse.json(
+    {
+      valid: true,
+      session: {
+        lastActivityAt: result.session?.lastActivityAt,
+        expiresAt: result.session?.expiresAt,
+      },
     },
-  });
+    { headers: { "Cache-Control": "no-store", ...corsHeaders } }
+  );
 }

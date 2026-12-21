@@ -1,6 +1,8 @@
+import crypto from "crypto";
 import { db } from "@/server/db";
 import { logAuditEvent } from "@/server/services/audit";
 import { cookies } from "next/headers";
+import { getBetterAuthSecret } from "./server";
 
 export const INACTIVITY_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes
 export const ACTIVITY_THROTTLE_MS = 60 * 1000;       // 1 minute throttle on DB writes
@@ -166,6 +168,96 @@ export async function revokeAllUserSessions(userId: string, actorId?: string, re
 }
 
 /**
+ * Safely verifies a Better Auth HMAC-signed session token (<rawToken>.<signature>)
+ * or returns an unsigned raw DB session token directly.
+ * Returns null if the input is empty, malformed, or has an invalid signature.
+ */
+export function resolveSessionTokenFromRaw(
+  rawValue: string | null | undefined,
+  secretOverride?: string
+): string | null {
+  const trimmed = rawValue?.trim();
+  if (!trimmed) return null;
+
+  let decoded = trimmed;
+  if (decoded.includes("%")) {
+    try {
+      decoded = decodeURIComponent(decoded);
+    } catch {
+      return null;
+    }
+  }
+
+  const dotIdx = decoded.indexOf(".");
+  if (dotIdx !== -1) {
+    const tokenPart = decoded.slice(0, dotIdx);
+    const sigPart = decoded.slice(dotIdx + 1);
+    if (!tokenPart || !sigPart || sigPart.includes(".")) {
+      return null;
+    }
+
+    const secret = secretOverride ?? getBetterAuthSecret();
+    const expectedUrl = crypto
+      .createHmac("sha256", secret)
+      .update(tokenPart)
+      .digest("base64url");
+    const expectedStd = crypto
+      .createHmac("sha256", secret)
+      .update(tokenPart)
+      .digest("base64");
+
+    const sigBuf = Buffer.from(sigPart, "utf8");
+    const urlBuf = Buffer.from(expectedUrl, "utf8");
+    const stdBuf = Buffer.from(expectedStd, "utf8");
+
+    const urlMatch =
+      sigBuf.length === urlBuf.length && crypto.timingSafeEqual(sigBuf, urlBuf);
+    const stdMatch =
+      sigBuf.length === stdBuf.length && crypto.timingSafeEqual(sigBuf, stdBuf);
+
+    return urlMatch || stdMatch ? tokenPart : null;
+  }
+
+  return decoded;
+}
+
+/**
+ * Extracts a Bearer token from an HTTP Authorization header (case-insensitive scheme).
+ */
+export function extractBearerTokenFromRequest(request: Request): string | null {
+  const authHeader = request.headers.get("authorization");
+  if (!authHeader) return null;
+  if (authHeader.slice(0, 7).toLowerCase() !== "bearer ") return null;
+  const token = authHeader.slice(7).trim();
+  return token.length > 0 ? token : null;
+}
+
+/**
+ * Parses a raw Cookie header for Better Auth session tokens.
+ */
+export function extractCookieTokenFromHeader(
+  cookieHeader: string | null
+): string | null {
+  if (!cookieHeader) return null;
+  const pairs = cookieHeader.split(";");
+  const map = new Map<string, string>();
+  for (const pair of pairs) {
+    const eqIdx = pair.indexOf("=");
+    if (eqIdx === -1) continue;
+    const name = pair.slice(0, eqIdx).trim();
+    const value = pair.slice(eqIdx + 1).trim();
+    if (name && value) {
+      map.set(name, value);
+    }
+  }
+  return (
+    map.get("__Secure-better-auth.session_token") ||
+    map.get("better-auth.session_token") ||
+    null
+  );
+}
+
+/**
  * Extracts and validates the active session token from incoming Next.js request cookies.
  */
 export async function getSessionFromRequestCookies(options: { isQualifyingActivity?: boolean } = {}) {
@@ -179,5 +271,64 @@ export async function getSessionFromRequestCookies(options: { isQualifyingActivi
     return { valid: false, reason: "NOT_FOUND" } as const;
   }
 
-  return await validateSessionWithInactivity(tokenCookie.value, options);
+  const resolvedToken = resolveSessionTokenFromRaw(tokenCookie.value);
+  if (!resolvedToken) {
+    return { valid: false, reason: "NOT_FOUND" } as const;
+  }
+
+  return await validateSessionWithInactivity(resolvedToken, options);
+}
+
+/**
+ * Dual-mode session validator for API route handlers:
+ * 1. Checks `Authorization: Bearer <token>` first (native/desktop apps).
+ * 2. Falls back to Better Auth session cookies (browser callers).
+ */
+export async function getSessionFromRequest(
+  request: Request,
+  options: { isQualifyingActivity?: boolean } = {}
+): Promise<SessionValidationResult> {
+  const ipAddress =
+    request.headers.get("x-forwarded-for") ||
+    request.headers.get("x-real-ip") ||
+    null;
+
+  const bearerToken = extractBearerTokenFromRequest(request);
+  if (bearerToken !== null) {
+    const resolved = resolveSessionTokenFromRaw(bearerToken);
+    if (!resolved) {
+      return { valid: false, reason: "NOT_FOUND" };
+    }
+    return await validateSessionWithInactivity(resolved, {
+      ...options,
+      ipAddress,
+    });
+  }
+
+  let cookieRaw = extractCookieTokenFromHeader(request.headers.get("cookie"));
+  if (!cookieRaw) {
+    try {
+      const cookieStore = cookies();
+      cookieRaw =
+        cookieStore.get("__Secure-better-auth.session_token")?.value ||
+        cookieStore.get("better-auth.session_token")?.value ||
+        null;
+    } catch {
+      cookieRaw = null;
+    }
+  }
+
+  if (!cookieRaw) {
+    return { valid: false, reason: "NOT_FOUND" };
+  }
+
+  const resolved = resolveSessionTokenFromRaw(cookieRaw);
+  if (!resolved) {
+    return { valid: false, reason: "NOT_FOUND" };
+  }
+
+  return await validateSessionWithInactivity(resolved, {
+    ...options,
+    ipAddress,
+  });
 }
