@@ -66,9 +66,14 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
   }
 
   // Query database CMS for any overridden copy or publishing status
-  const dbService = isDraft
-    ? await getServiceBySlug(params.slug)
-    : await getPublishedServiceBySlug(params.slug);
+  let dbService: Awaited<ReturnType<typeof getServiceBySlug>> = null;
+  try {
+    dbService = isDraft
+      ? await getServiceBySlug(params.slug)
+      : await getPublishedServiceBySlug(params.slug);
+  } catch (error) {
+    console.error(`Failed to query service "${params.slug}" from DB, using static fallback:`, error);
+  }
 
   // If in standard public mode, and database explicitly marked this service as DRAFT, return 404
   if (!isDraft && dbService && dbService.status !== "PUBLISHED") {

@@ -19,7 +19,12 @@ export const metadata: Metadata = {
 
 export default async function PortfolioCatalogPage() {
   // Query database records for live status or external URL overrides
-  const dbProjects = await getAllPortfolioProjects();
+  let dbProjects: Awaited<ReturnType<typeof getAllPortfolioProjects>> = [];
+  try {
+    dbProjects = await getAllPortfolioProjects();
+  } catch (error) {
+    console.error("Failed to query portfolio projects from DB, using static fallback:", error);
+  }
   const dbProjectMap = new Map(dbProjects.map((p) => [p.slug, p]));
 
   // Marry database records with rich static case specifications

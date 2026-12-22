@@ -74,9 +74,14 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   }
 
   // Query database CMS for any overridden copy or publishing status
-  const dbProduct = isDraft
-    ? await getProductBySlug(params.slug)
-    : await getPublishedProductBySlug(params.slug);
+  let dbProduct: Awaited<ReturnType<typeof getProductBySlug>> = null;
+  try {
+    dbProduct = isDraft
+      ? await getProductBySlug(params.slug)
+      : await getPublishedProductBySlug(params.slug);
+  } catch (error) {
+    console.error(`Failed to query product "${params.slug}" from DB, using static fallback:`, error);
+  }
 
   // If in standard public mode, and database explicitly marked this product as DRAFT, return 404
   if (!isDraft && dbProduct && dbProduct.status !== "PUBLISHED") {

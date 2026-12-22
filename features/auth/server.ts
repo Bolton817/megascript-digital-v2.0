@@ -12,8 +12,14 @@ function resolveBetterAuthSecret(): string {
   if (configured) {
     return configured;
   }
-  if (process.env.NODE_ENV === "production") {
+  const isNextBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
+  if (process.env.NODE_ENV === "production" && !isNextBuildPhase) {
     throw new Error("BETTER_AUTH_SECRET must be configured in production.");
+  }
+  if (isNextBuildPhase) {
+    console.warn(
+      "[AUTH] BETTER_AUTH_SECRET is not set during build phase; using an ephemeral build-time placeholder. Ensure BETTER_AUTH_SECRET is configured in Netlify environment variables for runtime."
+    );
   }
   return crypto.randomBytes(32).toString("hex");
 }

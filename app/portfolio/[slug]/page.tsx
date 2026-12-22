@@ -70,9 +70,14 @@ export default async function PortfolioDetailPage({ params }: PortfolioPageProps
   }
 
   // Query database CMS for any overridden details or publishing status
-  const dbProject = isDraft
-    ? await getPortfolioProjectBySlug(params.slug)
-    : await getPublishedPortfolioProjectBySlug(params.slug);
+  let dbProject: Awaited<ReturnType<typeof getPortfolioProjectBySlug>> = null;
+  try {
+    dbProject = isDraft
+      ? await getPortfolioProjectBySlug(params.slug)
+      : await getPublishedPortfolioProjectBySlug(params.slug);
+  } catch (error) {
+    console.error(`Failed to query portfolio project "${params.slug}" from DB, using static fallback:`, error);
+  }
 
   // If in public mode and database explicitly marked this record as DRAFT, return 404
   if (!isDraft && dbProject && dbProject.status !== "PUBLISHED") {

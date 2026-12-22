@@ -37,7 +37,12 @@ export default async function ProductsCatalogPage() {
   };
 
   // Fetch database products to get any configured live outbound URLs
-  const dbProducts = await getAllProducts();
+  let dbProducts: Awaited<ReturnType<typeof getAllProducts>> = [];
+  try {
+    dbProducts = await getAllProducts();
+  } catch (error) {
+    console.error("Failed to query products from DB, using static fallback:", error);
+  }
   const dbUrlMap = new Map(dbProducts.map((p) => [p.slug, p.outboundUrl]));
 
   const productsList = Object.values(PRODUCTS_DATA);
